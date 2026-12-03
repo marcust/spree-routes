@@ -1,1 +1,112 @@
-{"routes": []}
+{
+ "routes": [
+  {
+   "id": "5",
+   "name": "Oberbaumbrücke mit Schleife über den Schlesi",
+   "km": 5,
+   "km_min": 5.2,
+   "km_max": 5.4,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/5.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/5.png"
+  },
+  {
+   "id": "9",
+   "name": "Elsenbrücke",
+   "km": 9,
+   "km_min": 7.8,
+   "km_max": 8.0,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/9.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/9.png"
+  },
+  {
+   "id": "11",
+   "name": "Treptower Hafen",
+   "km": 11,
+   "km_min": 10.6,
+   "km_max": 10.9,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/11.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/11.png"
+  },
+  {
+   "id": "13",
+   "name": "die 13er-Runde",
+   "km": 13,
+   "km_min": 12.6,
+   "km_max": 13.0,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/13.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/13.png"
+  },
+  {
+   "id": "14",
+   "name": "die 14er-Runde",
+   "km": 14,
+   "km_min": 14.1,
+   "km_max": 14.3,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/14.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/14.png"
+  },
+  {
+   "id": "17",
+   "name": "Ende Plänterwald",
+   "km": 17,
+   "km_min": 16.4,
+   "km_max": 16.8,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/17.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/17.png"
+  },
+  {
+   "id": "21",
+   "name": "Plänterwald-Variante",
+   "km": 21,
+   "km_min": 20.6,
+   "km_max": 20.7,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/21.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/21.png"
+  },
+  {
+   "id": "22",
+   "name": "Halbmarathon-Runde",
+   "km": 22,
+   "km_min": 21.4,
+   "km_max": 22.3,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/22.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/22.png"
+  },
+  {
+   "id": "24",
+   "name": "Schöneweide-Runde",
+   "km": 24,
+   "km_min": 23.9,
+   "km_max": 24.3,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/24.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/24.png"
+  },
+  {
+   "id": "25",
+   "name": "Halbmarathon-Runde mit Schleife",
+   "km": 25,
+   "km_min": 24.8,
+   "km_max": 25.3,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/25.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/25.png"
+  },
+  {
+   "id": "27",
+   "name": "Schöneweide-Runde mit Schleife",
+   "km": 27,
+   "km_min": 27.0,
+   "km_max": 28.1,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/27.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/27.png"
+  },
+  {
+   "id": "30",
+   "name": "Schöneweide-Runde 30 (wie am 05.11.2025)",
+   "km": 30,
+   "km_min": 30.6,
+   "km_max": 30.6,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/30.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/30.png"
+  }
+ ]
+}
