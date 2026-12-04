@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In Spree öffnen</title>
+<style>body{font-family:system-ui,sans-serif;margin:3em 1.5em;text-align:center}
+a.b{display:inline-block;padding:.9em 1.6em;border-radius:.6em;background:#1565c0;color:#fff;text-decoration:none;font-size:1.2em}
+p{color:#555}</style></head>
+<body>
+<p><a class="b" id="open" href="spree://run">In Spree öffnen</a></p>
+<p>Öffnet das nicht Spree: App-Info → Standardmäßig öffnen → Link hinzufügen</p>
+<script>document.getElementById("open").href = "spree://run" + location.search;</script>
+</body></html>
