@@ -153,7 +153,7 @@ Base types: `string` (7), `uint8` (0x02), `uint16` (0x84), `sint32` (0x85), `uin
 | 9 | `spree_by_time` | uint8 | | 1 = the short step ended on its planned duration because GPS speed was not accurate enough | short steps (under 200 m or 60 s) |
 | 10 | `spree_planned_duration` | float32 | s | the step's planned duration (intervals.icu's estimate) | short steps |
 
-### On `record` (20-24)
+### On `record` (20-28)
 
 | # | Name | Type | Units | Meaning | Written |
 |---|---|---|---|---|---|
@@ -162,6 +162,10 @@ Base types: `string` (7), `uint8` (0x02), `uint16` (0x84), `sint32` (0x85), `uin
 | 22 | `spree_fix_age` | uint32 | ms | age of the GPS fix at sampling time | samples with a position |
 | 23 | `spree_gps_accuracy` | float32 | m | horizontal accuracy, unrounded | samples with an accuracy |
 | 24 | `spree_gps_speed` | float32 | m/s | the GPS's own (Doppler) speed of the fix; it can read lower than the distance-based speed | when the phone gives it |
+| 25 | `spree_accel_rms` | float32 | m/s^2 | RMS of the phone's linear acceleration (gravity removed) over the second ending at the record | phones with an accelerometer; files from Dec 2026 on |
+| 26 | `spree_accel_peak` | float32 | m/s^2 | peak linear acceleration in that second | as above |
+| 27 | `spree_gyro_rms` | float32 | rad/s | RMS of the phone's rotation rate in that second | phones with a gyroscope |
+| 28 | `spree_steps` | uint8 | steps | steps from the phone's step detector inside that second (not the windowed cadence) | phones with a step detector |
 
 ### On `event` (user markers, 30-31)
 
