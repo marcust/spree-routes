@@ -50,7 +50,7 @@ same number. There is no `developer_id` and no manufacturer id beyond `developme
 | `heart_rate` | bpm from the chest strap; absent while the strap sends nothing |
 | `cadence` | strides per minute (FIT convention for running: steps per minute / 2), from the phone's step counter |
 | `distance` | cumulative distance in m (moving distance from Spree's own GPS filter) |
-| `enhanced_speed` | current speed in m/s |
+| `enhanced_speed` | speed in m/s from the distance over ±5 s, so it matches `distance` (the GPS's own Doppler speed is in `spree_gps_speed`) |
 | `gps_accuracy` | horizontal accuracy in whole m, clipped to 0..254 (the exact value is in `spree_gps_accuracy`) |
 
 ### event
@@ -153,7 +153,7 @@ Base types: `string` (7), `uint8` (0x02), `uint16` (0x84), `sint32` (0x85), `uin
 | 9 | `spree_by_time` | uint8 | | 1 = the short step ended on its planned duration because GPS speed was not accurate enough | short steps (under 200 m or 60 s) |
 | 10 | `spree_planned_duration` | float32 | s | the step's planned duration (intervals.icu's estimate) | short steps |
 
-### On `record` (20-23)
+### On `record` (20-24)
 
 | # | Name | Type | Units | Meaning | Written |
 |---|---|---|---|---|---|
@@ -161,6 +161,7 @@ Base types: `string` (7), `uint8` (0x02), `uint16` (0x84), `sint32` (0x85), `uin
 | 21 | `spree_speed_accuracy` | float32 | m/s | the fix's speed accuracy (Android `getSpeedAccuracyMetersPerSecond`) | when the phone gives it |
 | 22 | `spree_fix_age` | uint32 | ms | age of the GPS fix at sampling time | samples with a position |
 | 23 | `spree_gps_accuracy` | float32 | m | horizontal accuracy, unrounded | samples with an accuracy |
+| 24 | `spree_gps_speed` | float32 | m/s | the GPS's own (Doppler) speed of the fix; it can read lower than the distance-based speed | when the phone gives it |
 
 ### On `event` (user markers, 30-31)
 
