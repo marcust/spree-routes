@@ -58,10 +58,15 @@ same number. There is no `developer_id` and no manufacturer id beyond `developme
 | `event` / `event_type` | When |
 |---|---|
 | `timer` / `start` | start of the recording, every resume (button or automatic after a stop) |
-| `timer` / `stop_all` | every pause (button or automatic stop detection) and the end of the recording |
+| `timer` / `stop_all` | every pause (button or automatic stop detection) and the end of the run: the trim point when the end was trimmed (see `trim` below), else the stop button |
 | `user_marker` / `marker` | something that happened in the run; the developer fields `spree_marker` and `spree_marker_text` say what (below) |
 
 Automatic stop detection is off in races, so a race has only the start and end timer events plus manual pauses.
+
+Records after the final `timer` stop are outside the run's totals: the trimmed tail (the last seconds of slowing down
+before the stop button) and, after the `recovery` marker, the recovery HR (HR-only records, no position, distance
+frozen at the run's total) until `recovery_end`. Session and last lap end their timer, distance and averages at the
+final stop.
 
 ### device_info (battery readings)
 
@@ -171,8 +176,8 @@ Base types: `string` (7), `uint8` (0x02), `uint16` (0x84), `sint32` (0x85), `uin
 
 | # | Name | Type | Meaning |
 |---|---|---|---|
-| 30 | `spree_marker` | string | what happened: `pause`, `resume`, `lap` (Lap button), `mute` / `unmute` (guidance muted from the run screen), `hr_lost` / `hr_back` (chest strap disconnected / back), `fuel` (a gel cue was spoken) |
-| 31 | `spree_marker_text` | string | detail, up to 200 characters: for `lap` the skipped step's name, for `fuel` the log line (German, e.g. `Gel-Hinweis bei km 8`) |
+| 30 | `spree_marker` | string | what happened: `pause`, `resume`, `lap` (Lap button), `mute` / `unmute` (guidance muted from the run screen), `hr_lost` / `hr_back` (chest strap disconnected / back), `fuel` (a gel cue was spoken), `trim` (the run's end before the final slowdown), `recovery` (the stop button; recovery HR records follow), `recovery_end` (the recovery HR ended) |
+| 31 | `spree_marker_text` | string | detail, up to 200 characters: for `lap` the skipped step's name, for `fuel` the log line (German, e.g. `Gel-Hinweis bei km 8`), for `trim` the cut (`Ende gekürzt: 26 s, 14 m`), for `recovery_end` why: `strap` (10 s without HR), `done` (tapped), `cap` (20 min), `restart` |
 
 ### On `device_info` (battery, 35-36)
 
