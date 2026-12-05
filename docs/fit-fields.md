@@ -158,7 +158,7 @@ Base types: `string` (7), `uint8` (0x02), `uint16` (0x84), `sint32` (0x85), `uin
 | 9 | `spree_by_time` | uint8 | | 1 = the short step ended on its planned duration because GPS speed was not accurate enough | short steps (under 200 m or 60 s) |
 | 10 | `spree_planned_duration` | float32 | s | the step's planned duration (intervals.icu's estimate) | short steps |
 
-### On `record` (20-28)
+### On `record` (20-28, 91-98)
 
 | # | Name | Type | Units | Meaning | Written |
 |---|---|---|---|---|---|
@@ -171,13 +171,21 @@ Base types: `string` (7), `uint8` (0x02), `uint16` (0x84), `sint32` (0x85), `uin
 | 26 | `spree_accel_peak` | float32 | m/s^2 | peak linear acceleration in that second | as above |
 | 27 | `spree_gyro_rms` | float32 | rad/s | RMS of the phone's rotation rate in that second | phones with a gyroscope |
 | 28 | `spree_steps` | uint8 | steps | steps from the phone's step detector inside that second (not the windowed cadence) | phones with a step detector |
+| 91 | `spree_gnss_used` | uint8 | satellites | GNSS satellites used in the fix | with GPS |
+| 92 | `spree_gnss_visible` | uint8 | satellites | GNSS satellites visible | with GPS |
+| 93 | `spree_gnss_cn0` | float32 | dB-Hz | mean carrier-to-noise density of the satellites used | with GPS |
+| 94 | `spree_gnss_cn0_top4` | float32 | dB-Hz | mean C/N0 of the best four used satellites | with GPS |
+| 95 | `spree_azimuth` | float32 | deg | the phone's heading from the rotation vector sensor (0 = north), not the running direction | phones with a rotation vector |
+| 96 | `spree_gps_bearing` | float32 | deg | the GPS fix's bearing (direction of travel) | fixes with a bearing |
+| 97 | `spree_proximity_near` | uint8 | | 1 when the proximity sensor reads near (pocket or covered), 0 when far | phones with a proximity sensor |
+| 98 | `spree_lux` | float32 | lux | ambient light | phones with a light sensor |
 
 ### On `event` (user markers, 30-31)
 
 | # | Name | Type | Meaning |
 |---|---|---|---|
-| 30 | `spree_marker` | string | what happened: `pause`, `resume`, `lap` (Lap button), `mute` / `unmute` (guidance muted from the run screen), `hr_lost` / `hr_back` (chest strap disconnected / back), `fuel` (a gel cue was spoken), `trim` (the run's end before the final slowdown), `recovery` (the stop button; recovery HR records follow), `recovery_end` (the recovery HR ended) |
-| 31 | `spree_marker_text` | string | detail, up to 200 characters: for `lap` the skipped step's name, for `fuel` the log line (German, e.g. `Gel-Hinweis bei km 8`), for `trim` the cut (`Ende gekürzt: 26 s, 14 m`), for `recovery_end` why: `strap` (10 s without HR), `done` (tapped), `cap` (20 min), `restart` |
+| 30 | `spree_marker` | string | what happened: `pause`, `resume`, `lap` (Lap button), `mute` / `unmute` (guidance muted from the run screen), `hr_lost` / `hr_back` (chest strap disconnected / back), `fuel` (a gel cue was spoken), `trim` (the run's end before the final slowdown), `recovery` (the stop button; recovery HR records follow), `recovery_end` (the recovery HR ended), `ar_still` / `ar_walking` / `ar_running` / `ar_on_foot` (Google Activity Recognition transition) |
+| 31 | `spree_marker_text` | string | detail, up to 200 characters: for `lap` the skipped step's name, for `fuel` the log line (German, e.g. `Gel-Hinweis bei km 8`), for `trim` the cut (`Ende gekürzt: 26 s, 14 m`), for `recovery_end` why: `strap` (10 s without HR), `done` (tapped), `cap` (20 min), `restart`; for `ar_*` `enter` or `exit` |
 
 ### On `device_info` (battery, 35-36)
 
