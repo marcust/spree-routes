@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spree Routen</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+  #app { display: flex; height: 100%; }
+  #list { width: 300px; overflow-y: auto; border-right: 1px solid #ddd; background: #fafafa; }
+  #list h1 { font-size: 18px; margin: 12px; }
+  .route { padding: 10px 12px; border-bottom: 1px solid #eee; cursor: pointer; }
+  .route:hover { background: #f0f0f0; }
+  .route.active { background: #ffe3ee; border-left: 4px solid #d6336c; padding-left: 8px; }
+  .route .km { font-weight: 700; color: #d6336c; margin-right: 6px; }
+  .route .meta { font-size: 12px; color: #666; margin-top: 2px; }
+  .route a { font-size: 12px; margin-right: 8px; }
+  #map { flex: 1; }
+  #all { margin: 0 12px 8px; font-size: 13px; }
+  @media (max-width: 700px) {
+    #app { flex-direction: column; }
+    #list { width: auto; height: 40%; border-right: 0; border-bottom: 1px solid #ddd; }
+    #map { height: 60%; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="list"><h1>Spree Routen</h1><label id="all"><input type="checkbox" id="showall"> alle zeigen</label></div>
+  <div id="map"></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map').setView([52.5, 13.44], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; OpenStreetMap-Mitwirkende'
+}).addTo(map);
+const layers = {};
+let current = null;
+
+function parseGpx(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  return [...doc.getElementsByTagName('trkpt')].map(p => [+p.getAttribute('lat'), +p.getAttribute('lon')]);
+}
+
+async function layerFor(r) {
+  if (layers[r.id]) return layers[r.id];
+  const pts = parseGpx(await (await fetch(r.gpx)).text());
+  const line = L.polyline(pts, { color: '#d6336c', weight: 5 });
+  const group = L.featureGroup([L.polyline(pts, { color: 'white', weight: 9 }), line]);
+  if (pts.length) {
+    group.addLayer(L.circleMarker(pts[0], { radius: 6, color: '#2b8a3e', fillOpacity: 1 }).bindTooltip('Start'));
+    group.addLayer(L.circleMarker(pts[pts.length - 1], { radius: 6, color: '#000', fillOpacity: 1 }).bindTooltip('Ende'));
+  }
+  group.bindTooltip(`${r.km} km · ${r.name}`, { sticky: true });
+  layers[r.id] = group;
+  return group;
+}
+
+async function show(r, el) {
+  document.getElementById('showall').checked = false;
+  Object.values(layers).forEach(l => map.removeLayer(l));
+  document.querySelectorAll('.route').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  const g = await layerFor(r);
+  g.addTo(map);
+  map.fitBounds(g.getBounds(), { padding: [30, 30] });
+  current = r.id;
+  history.replaceState(null, '', '#' + encodeURIComponent(r.id));
+}
+
+async function showAll(routes) {
+  document.querySelectorAll('.route').forEach(e => e.classList.remove('active'));
+  const groups = await Promise.all(routes.map(layerFor));
+  groups.forEach(g => g.addTo(map));
+  map.fitBounds(L.featureGroup(groups).getBounds(), { padding: [30, 30] });
+}
+
+fetch('routes.json').then(r => r.json()).then(({ routes }) => {
+  const list = document.getElementById('list');
+  const els = {};
+  routes.forEach(r => {
+    const el = document.createElement('div');
+    el.className = 'route';
+    const range = r.km_min === r.km_max ? `${r.km_min} km` : `${r.km_min}–${r.km_max} km`;
+    el.innerHTML = `<span class="km">${r.km} km</span>${r.name}
+      <div class="meta">gemessen ${range} · <a href="${r.gpx}" download>GPX</a><a href="${r.png}" target="_blank">Bild</a></div>`;
+    el.onclick = e => { if (e.target.tagName !== 'A') show(r, el); };
+    list.appendChild(el);
+    els[r.id] = [r, el];
+  });
+  document.getElementById('showall').onchange = e => {
+    if (e.target.checked) showAll(routes);
+    else Object.values(layers).forEach(l => map.removeLayer(l));
+  };
+  const want = decodeURIComponent(location.hash.slice(1));
+  const first = els[want] || Object.values(els)[0];
+  if (first) show(...first);
+});
+</script>
+</body>
+</html>

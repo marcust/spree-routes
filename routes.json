@@ -10,6 +10,15 @@
    "png": "https://marcust.github.io/spree-routes/png/5.png"
   },
   {
+   "id": "sta-5",
+   "name": "Sankt Augustin kurze Runde",
+   "km": 5,
+   "km_min": 5.5,
+   "km_max": 5.5,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/sta-5.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/sta-5.png"
+  },
+  {
    "id": "6",
    "name": "Görli-Runde (neu)",
    "km": 6,
@@ -17,6 +26,15 @@
    "km_max": 6.23,
    "gpx": "https://marcust.github.io/spree-routes/gpx/6.gpx",
    "png": "https://marcust.github.io/spree-routes/png/6.png"
+  },
+  {
+   "id": "sta-8",
+   "name": "Sankt Augustin kurze Variante",
+   "km": 8,
+   "km_min": 7.9,
+   "km_max": 7.9,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/sta-8.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/sta-8.png"
   },
   {
    "id": "9",
@@ -35,6 +53,15 @@
    "km_max": 9.5,
    "gpx": "https://marcust.github.io/spree-routes/gpx/9-treptow.gpx",
    "png": "https://marcust.github.io/spree-routes/png/9-treptow.png"
+  },
+  {
+   "id": "sta-10",
+   "name": "Sankt Augustin Hauptrunde (Flugplatz Hangelar)",
+   "km": 10,
+   "km_min": 10.6,
+   "km_max": 10.6,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/sta-10.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/sta-10.png"
   },
   {
    "id": "11",
