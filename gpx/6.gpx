@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="sports tools/routes/export_routes.py" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk>
+    <name>Görli-Runde (neu)</name>
+    <trkseg>
+      <trkpt lat="52.509187" lon="13.423285"/>
+      <trkpt lat="52.508812" lon="13.424640"/>
+      <trkpt lat="52.506875" lon="13.423369"/>
+      <trkpt lat="52.505457" lon="13.422291"/>
+      <trkpt lat="52.505109" lon="13.422044"/>
+      <trkpt lat="52.504039" lon="13.421258"/>
+      <trkpt lat="52.503748" lon="13.422411"/>
+      <trkpt lat="52.503393" lon="13.423634"/>
+      <trkpt lat="52.503227" lon="13.423982"/>
+      <trkpt lat="52.503097" lon="13.424389"/>
+      <trkpt lat="52.502365" lon="13.423894"/>
+      <trkpt lat="52.502102" lon="13.424871"/>
+      <trkpt lat="52.501223" lon="13.428033"/>
+      <trkpt lat="52.500831" lon="13.429285"/>
+      <trkpt lat="52.500692" lon="13.429722"/>
+      <trkpt lat="52.500918" lon="13.431230"/>
+      <trkpt lat="52.499381" lon="13.431973"/>
+      <trkpt lat="52.499084" lon="13.432007"/>
+      <trkpt lat="52.498707" lon="13.432774"/>
+      <trkpt lat="52.498406" lon="13.433220"/>
+      <trkpt lat="52.498165" lon="13.433829"/>
+      <trkpt lat="52.497574" lon="13.434472"/>
+      <trkpt lat="52.497378" lon="13.435068"/>
+      <trkpt lat="52.496792" lon="13.436917"/>
+      <trkpt lat="52.496204" lon="13.438839"/>
+      <trkpt lat="52.495897" lon="13.439770"/>
+      <trkpt lat="52.495303" lon="13.441471"/>
+      <trkpt lat="52.494654" lon="13.443273"/>
+      <trkpt lat="52.494524" lon="13.443637"/>
+      <trkpt lat="52.494478" lon="13.443768"/>
+      <trkpt lat="52.494405" lon="13.443839"/>
+      <trkpt lat="52.494081" lon="13.444725"/>
+      <trkpt lat="52.494091" lon="13.445490"/>
+      <trkpt lat="52.494299" lon="13.446130"/>
+      <trkpt lat="52.494397" lon="13.446266"/>
+      <trkpt lat="52.494609" lon="13.446596"/>
+      <trkpt lat="52.495007" lon="13.447169"/>
+      <trkpt lat="52.495305" lon="13.446223"/>
+      <trkpt lat="52.495527" lon="13.445701"/>
+      <trkpt lat="52.495093" lon="13.445097"/>
+      <trkpt lat="52.494028" lon="13.443811"/>
+      <trkpt lat="52.493714" lon="13.442933"/>
+      <trkpt lat="52.494262" lon="13.443834"/>
+      <trkpt lat="52.494318" lon="13.443615"/>
+      <trkpt lat="52.494478" lon="13.443768"/>
+      <trkpt lat="52.494524" lon="13.443637"/>
+      <trkpt lat="52.494654" lon="13.443273"/>
+      <trkpt lat="52.495303" lon="13.441471"/>
+      <trkpt lat="52.495897" lon="13.439770"/>
+      <trkpt lat="52.496204" lon="13.438839"/>
+      <trkpt lat="52.496792" lon="13.436917"/>
+      <trkpt lat="52.497378" lon="13.435068"/>
+      <trkpt lat="52.497574" lon="13.434472"/>
+      <trkpt lat="52.498165" lon="13.433829"/>
+      <trkpt lat="52.498406" lon="13.433220"/>
+      <trkpt lat="52.498707" lon="13.432774"/>
+      <trkpt lat="52.499084" lon="13.432007"/>
+      <trkpt lat="52.499381" lon="13.431973"/>
+      <trkpt lat="52.500918" lon="13.431230"/>
+      <trkpt lat="52.500692" lon="13.429722"/>
+      <trkpt lat="52.500831" lon="13.429285"/>
+      <trkpt lat="52.501223" lon="13.428033"/>
+      <trkpt lat="52.502102" lon="13.424871"/>
+      <trkpt lat="52.502365" lon="13.423894"/>
+      <trkpt lat="52.503097" lon="13.424389"/>
+      <trkpt lat="52.503227" lon="13.423982"/>
+      <trkpt lat="52.503393" lon="13.423634"/>
+      <trkpt lat="52.503748" lon="13.422411"/>
+      <trkpt lat="52.504039" lon="13.421258"/>
+      <trkpt lat="52.505109" lon="13.422044"/>
+      <trkpt lat="52.505457" lon="13.422291"/>
+      <trkpt lat="52.506875" lon="13.423369"/>
+      <trkpt lat="52.508812" lon="13.424640"/>
+      <trkpt lat="52.509187" lon="13.423285"/>
+    </trkseg>
+  </trk>
+</gpx>

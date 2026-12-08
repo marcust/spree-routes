@@ -5,6 +5,10 @@ GPX files open in Komoot, OsmAnd or any app that imports GPX for turn-by-turn na
 
 Generated from the sports repo (`tools/routes`); do not edit by hand.
 
+Routes marked "(neu)" (6, 9-treptow, 15, 18, 19, 26, 32) are drawn from map data, not from a run: built from
+[BBBike](https://github.com/eserte/bbbike)'s Berlin data (GPL) with the fewest traffic lights, `km_min`/`km_max` are the
+map length. All others come from GPS runs.
+
 ## Docs
 
 How the Spree run app works with files and plans:

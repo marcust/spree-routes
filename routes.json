@@ -10,6 +10,15 @@
    "png": "https://marcust.github.io/spree-routes/png/5.png"
   },
   {
+   "id": "6",
+   "name": "Görli-Runde (neu)",
+   "km": 6,
+   "km_min": 6.23,
+   "km_max": 6.23,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/6.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/6.png"
+  },
+  {
    "id": "9",
    "name": "Elsenbrücke",
    "km": 9,
@@ -17,6 +26,15 @@
    "km_max": 8.0,
    "gpx": "https://marcust.github.io/spree-routes/gpx/9.gpx",
    "png": "https://marcust.github.io/spree-routes/png/9.png"
+  },
+  {
+   "id": "9-treptow",
+   "name": "Görli – Treptowers (neu)",
+   "km": 9,
+   "km_min": 9.5,
+   "km_max": 9.5,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/9-treptow.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/9-treptow.png"
   },
   {
    "id": "11",
@@ -46,6 +64,15 @@
    "png": "https://marcust.github.io/spree-routes/png/14.png"
   },
   {
+   "id": "15",
+   "name": "Treptower Park – Kiefholzstraße (neu)",
+   "km": 15,
+   "km_min": 15.18,
+   "km_max": 15.18,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/15.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/15.png"
+  },
+  {
    "id": "17",
    "name": "Ende Plänterwald",
    "km": 17,
@@ -53,6 +80,24 @@
    "km_max": 16.8,
    "gpx": "https://marcust.github.io/spree-routes/gpx/17.gpx",
    "png": "https://marcust.github.io/spree-routes/png/17.png"
+  },
+  {
+   "id": "18",
+   "name": "Treptowers – Rummelsburger Bucht – Friedrichshain (neu)",
+   "km": 18,
+   "km_min": 18.3,
+   "km_max": 18.3,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/18.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/18.png"
+  },
+  {
+   "id": "19",
+   "name": "Plänterwald – Heidekampgraben (neu)",
+   "km": 19,
+   "km_min": 19.24,
+   "km_max": 19.24,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/19.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/19.png"
   },
   {
    "id": "21",
@@ -91,6 +136,15 @@
    "png": "https://marcust.github.io/spree-routes/png/25.png"
   },
   {
+   "id": "26",
+   "name": "Wuhlheide (neu)",
+   "km": 26,
+   "km_min": 26.58,
+   "km_max": 26.58,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/26.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/26.png"
+  },
+  {
    "id": "27",
    "name": "Schöneweide-Runde mit Schleife",
    "km": 27,
@@ -107,6 +161,15 @@
    "km_max": 30.6,
    "gpx": "https://marcust.github.io/spree-routes/gpx/30.gpx",
    "png": "https://marcust.github.io/spree-routes/png/30.png"
+  },
+  {
+   "id": "32",
+   "name": "Plänterwald – Wuhlheide (neu)",
+   "km": 32,
+   "km_min": 32.17,
+   "km_max": 32.17,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/32.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/32.png"
   }
  ]
 }
