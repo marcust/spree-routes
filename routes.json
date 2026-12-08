@@ -6,6 +6,12 @@
    "km": 5,
    "km_min": 5.2,
    "km_max": 5.4,
+   "bbox": [
+    52.501038,
+    13.423278,
+    52.511112,
+    13.446305
+   ],
    "gpx": "https://marcust.github.io/spree-routes/gpx/5.gpx",
    "png": "https://marcust.github.io/spree-routes/png/5.png"
   },
@@ -14,6 +20,12 @@
    "name": "Sankt Augustin kurze Runde",
    "km": 5,
    "km_min": 5.5,
+   "bbox": [
+    50.774689,
+    7.155982,
+    50.783829,
+    7.184577
+   ],
    "km_max": 5.5,
    "gpx": "https://marcust.github.io/spree-routes/gpx/sta-5.gpx",
    "png": "https://marcust.github.io/spree-routes/png/sta-5.png"
@@ -23,6 +35,12 @@
    "name": "Görli-Runde (neu)",
    "km": 6,
    "km_min": 6.23,
+   "bbox": [
+    52.493714,
+    13.421258,
+    52.509187,
+    13.447169
+   ],
    "km_max": 6.23,
    "gpx": "https://marcust.github.io/spree-routes/gpx/6.gpx",
    "png": "https://marcust.github.io/spree-routes/png/6.png"
@@ -32,6 +50,12 @@
    "name": "Sankt Augustin kurze Variante",
    "km": 8,
    "km_min": 7.9,
+   "bbox": [
+    50.768379,
+    7.149154,
+    50.783783,
+    7.184671
+   ],
    "km_max": 7.9,
    "gpx": "https://marcust.github.io/spree-routes/gpx/sta-8.gpx",
    "png": "https://marcust.github.io/spree-routes/png/sta-8.png"
@@ -42,6 +66,12 @@
    "km": 9,
    "km_min": 7.8,
    "km_max": 8.0,
+   "bbox": [
+    52.494286,
+    13.423358,
+    52.511024,
+    13.464238
+   ],
    "gpx": "https://marcust.github.io/spree-routes/gpx/9.gpx",
    "png": "https://marcust.github.io/spree-routes/png/9.png"
   },
@@ -50,6 +80,12 @@
    "name": "Görli – Treptowers (neu)",
    "km": 9,
    "km_min": 9.5,
+   "bbox": [
+    52.493033,
+    13.421258,
+    52.509187,
+    13.46391
+   ],
    "km_max": 9.5,
    "gpx": "https://marcust.github.io/spree-routes/gpx/9-treptow.gpx",
    "png": "https://marcust.github.io/spree-routes/png/9-treptow.png"
@@ -59,6 +95,12 @@
    "name": "Sankt Augustin Hauptrunde (Flugplatz Hangelar)",
    "km": 10,
    "km_min": 10.6,
+   "bbox": [
+    50.758283,
+    7.140257,
+    50.783847,
+    7.184088
+   ],
    "km_max": 10.6,
    "gpx": "https://marcust.github.io/spree-routes/gpx/sta-10.gpx",
    "png": "https://marcust.github.io/spree-routes/png/sta-10.png"
@@ -69,6 +111,12 @@
    "km": 11,
    "km_min": 10.6,
    "km_max": 10.9,
+   "bbox": [
+    52.48834,
+    13.423304,
+    52.511093,
+    13.477519
+   ],
    "gpx": "https://marcust.github.io/spree-routes/gpx/11.gpx",
    "png": "https://marcust.github.io/spree-routes/png/11.png"
   },
@@ -77,6 +125,12 @@
    "name": "LTHR-Test Treptower Park ohne Ampel (Bus zurück)",
    "km": 11,
    "km_min": 10.9,
+   "bbox": [
+    52.484276,
+    13.423313,
+    52.511048,
+    13.49093
+   ],
    "km_max": 10.9,
    "gpx": "https://marcust.github.io/spree-routes/gpx/lthr-park.gpx",
    "png": "https://marcust.github.io/spree-routes/png/lthr-park.png"
@@ -87,6 +141,12 @@
    "km": 13,
    "km_min": 12.6,
    "km_max": 13.0,
+   "bbox": [
+    52.484726,
+    13.423318,
+    52.510983,
+    13.485015
+   ],
    "gpx": "https://marcust.github.io/spree-routes/gpx/13.gpx",
    "png": "https://marcust.github.io/spree-routes/png/13.png"
   },
@@ -96,6 +156,12 @@
    "km": 14,
    "km_min": 14.1,
    "km_max": 14.3,
+   "bbox": [
+    52.482067,
+    13.423347,
+    52.510044,
+    13.494542
+   ],
    "gpx": "https://marcust.github.io/spree-routes/gpx/14.gpx",
    "png": "https://marcust.github.io/spree-routes/png/14.png"
   },
@@ -104,6 +170,12 @@
    "name": "Treptower Park – Kiefholzstraße (neu)",
    "km": 15,
    "km_min": 15.18,
+   "bbox": [
+    52.473007,
+    13.421258,
+    52.509187,
+    13.49314
+   ],
    "km_max": 15.18,
    "gpx": "https://marcust.github.io/spree-routes/gpx/15.gpx",
    "png": "https://marcust.github.io/spree-routes/png/15.png"
@@ -114,6 +186,12 @@
    "km": 17,
    "km_min": 16.4,
    "km_max": 16.8,
+   "bbox": [
+    52.471706,
+    13.423306,
+    52.511044,
+    13.495595
+   ],
    "gpx": "https://marcust.github.io/spree-routes/gpx/17.gpx",
    "png": "https://marcust.github.io/spree-routes/png/17.png"
   },
@@ -122,6 +200,12 @@
    "name": "Treptowers – Rummelsburger Bucht – Friedrichshain (neu)",
    "km": 18,
    "km_min": 18.3,
+   "bbox": [
+    52.488866,
+    13.421258,
+    52.529983,
+    13.483003
+   ],
    "km_max": 18.3,
    "gpx": "https://marcust.github.io/spree-routes/gpx/18.gpx",
    "png": "https://marcust.github.io/spree-routes/png/18.png"
@@ -131,6 +215,12 @@
    "name": "Plänterwald – Heidekampgraben (neu)",
    "km": 19,
    "km_min": 19.24,
+   "bbox": [
+    52.458039,
+    13.421258,
+    52.509187,
+    13.502602
+   ],
    "km_max": 19.24,
    "gpx": "https://marcust.github.io/spree-routes/gpx/19.gpx",
    "png": "https://marcust.github.io/spree-routes/png/19.png"
@@ -141,6 +231,12 @@
    "km": 21,
    "km_min": 20.6,
    "km_max": 20.7,
+   "bbox": [
+    52.465797,
+    13.423285,
+    52.510967,
+    13.504472
+   ],
    "gpx": "https://marcust.github.io/spree-routes/gpx/21.gpx",
    "png": "https://marcust.github.io/spree-routes/png/21.png"
   },
@@ -150,6 +246,12 @@
    "km": 22,
    "km_min": 21.4,
    "km_max": 22.3,
+   "bbox": [
+    52.460953,
+    13.423318,
+    52.510956,
+    13.507033
+   ],
    "gpx": "https://marcust.github.io/spree-routes/gpx/22.gpx",
    "png": "https://marcust.github.io/spree-routes/png/22.png"
   },
@@ -159,6 +261,12 @@
    "km": 24,
    "km_min": 23.9,
    "km_max": 24.3,
+   "bbox": [
+    52.456284,
+    13.423333,
+    52.51016,
+    13.520193
+   ],
    "gpx": "https://marcust.github.io/spree-routes/gpx/24.gpx",
    "png": "https://marcust.github.io/spree-routes/png/24.png"
   },
@@ -168,6 +276,12 @@
    "km": 25,
    "km_min": 24.8,
    "km_max": 25.3,
+   "bbox": [
+    52.460957,
+    13.423265,
+    52.51099,
+    13.507068
+   ],
    "gpx": "https://marcust.github.io/spree-routes/gpx/25.gpx",
    "png": "https://marcust.github.io/spree-routes/png/25.png"
   },
@@ -176,6 +290,12 @@
    "name": "Wuhlheide (neu)",
    "km": 26,
    "km_min": 26.58,
+   "bbox": [
+    52.461875,
+    13.421258,
+    52.509187,
+    13.547626
+   ],
    "km_max": 26.58,
    "gpx": "https://marcust.github.io/spree-routes/gpx/26.gpx",
    "png": "https://marcust.github.io/spree-routes/png/26.png"
@@ -186,6 +306,12 @@
    "km": 27,
    "km_min": 27.0,
    "km_max": 28.1,
+   "bbox": [
+    52.456303,
+    13.4233,
+    52.511036,
+    13.520193
+   ],
    "gpx": "https://marcust.github.io/spree-routes/gpx/27.gpx",
    "png": "https://marcust.github.io/spree-routes/png/27.png"
   },
@@ -195,6 +321,12 @@
    "km": 30,
    "km_min": 30.6,
    "km_max": 30.6,
+   "bbox": [
+    52.456287,
+    13.423372,
+    52.510952,
+    13.520208
+   ],
    "gpx": "https://marcust.github.io/spree-routes/gpx/30.gpx",
    "png": "https://marcust.github.io/spree-routes/png/30.png"
   },
@@ -203,6 +335,12 @@
    "name": "Plänterwald – Wuhlheide (neu)",
    "km": 32,
    "km_min": 32.17,
+   "bbox": [
+    52.440559,
+    13.421258,
+    52.509187,
+    13.559301
+   ],
    "km_max": 32.17,
    "gpx": "https://marcust.github.io/spree-routes/gpx/32.gpx",
    "png": "https://marcust.github.io/spree-routes/png/32.png"

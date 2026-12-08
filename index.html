@@ -17,7 +17,9 @@
   .route .meta { font-size: 12px; color: #666; margin-top: 2px; }
   .route a { font-size: 12px; margin-right: 8px; }
   #map { flex: 1; }
-  #all { margin: 0 12px 8px; font-size: 13px; }
+  #all, #area { display: block; margin: 0 12px 8px; font-size: 13px; }
+  .route.hidden { display: none; }
+  #count { margin: 0 12px 8px; font-size: 12px; color: #666; }
   @media (max-width: 700px) {
     #app { flex-direction: column; }
     #list { width: auto; height: 40%; border-right: 0; border-bottom: 1px solid #ddd; }
@@ -27,7 +29,8 @@
 </head>
 <body>
 <div id="app">
-  <div id="list"><h1>Spree Routen</h1><label id="all"><input type="checkbox" id="showall"> alle zeigen</label></div>
+  <div id="list"><h1>Spree Routen</h1><label id="all"><input type="checkbox" id="showall"> alle zeigen</label>
+<label id="area"><input type="checkbox" id="inarea"> nur Routen in diesem Bereich</label></div>
   <div id="map"></div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -90,8 +93,25 @@ fetch('routes.json').then(r => r.json()).then(({ routes }) => {
     list.appendChild(el);
     els[r.id] = [r, el];
   });
+  const count = document.createElement('div');
+  count.id = 'count';
+  document.getElementById('area').after(count);
+  function filterArea() {
+    const on = document.getElementById('inarea').checked;
+    const b = map.getBounds();
+    let n = 0;
+    routes.forEach(r => {
+      const [s, w, nn, e] = r.bbox || [];
+      const vis = !on || !r.bbox || b.intersects(L.latLngBounds([s, w], [nn, e]));
+      els[r.id][1].classList.toggle('hidden', !vis);
+      n += vis;
+    });
+    count.textContent = on ? `${n} von ${routes.length} Routen im Kartenausschnitt` : '';
+  }
+  document.getElementById('inarea').onchange = filterArea;
+  map.on('moveend', filterArea);
   document.getElementById('showall').onchange = e => {
-    if (e.target.checked) showAll(routes);
+    if (e.target.checked) showAll(routes.filter(r => !els[r.id][1].classList.contains('hidden')));
     else Object.values(layers).forEach(l => map.removeLayer(l));
   };
   const want = decodeURIComponent(location.hash.slice(1));
