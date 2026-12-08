@@ -46,6 +46,15 @@
    "png": "https://marcust.github.io/spree-routes/png/11.png"
   },
   {
+   "id": "lthr-park",
+   "name": "LTHR-Test Treptower Park ohne Ampel (Bus zurück)",
+   "km": 11,
+   "km_min": 10.9,
+   "km_max": 10.9,
+   "gpx": "https://marcust.github.io/spree-routes/gpx/lthr-park.gpx",
+   "png": "https://marcust.github.io/spree-routes/png/lthr-park.png"
+  },
+  {
    "id": "13",
    "name": "die 13er-Runde",
    "km": 13,
