@@ -80,7 +80,7 @@ async function showAll(routes) {
   map.fitBounds(L.featureGroup(groups).getBounds(), { padding: [30, 30] });
 }
 
-fetch('routes.json').then(r => r.json()).then(({ routes }) => {
+fetch('routes.json', { cache: 'no-cache' }).then(r => r.json()).then(({ routes }) => {
   const list = document.getElementById('list');
   const els = {};
   routes.forEach(r => {
