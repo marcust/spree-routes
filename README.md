@@ -18,3 +18,5 @@ How the Spree run app works with files and plans:
   including the `spree:` event tags.
 - [docs/planning-workouts-for-spree.md](docs/planning-workouts-for-spree.md): a brief for a coach agent that plans
   intervals.icu workouts for Spree: supported workout types, encoding, spoken cues, pitfalls, examples and a checklist.
+- [docs/route-catalogue.md](docs/route-catalogue.md): the `routes.json` format, so you can host your own route catalogue
+  and point Spree at it.

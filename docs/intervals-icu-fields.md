@@ -194,6 +194,7 @@ Notes:
 
 - Gel cues in a hard step wait until the next easy step. Races without gel marks get "Gel jetzt" at minute 30 and then
   every 25 minutes.
-- Route ids refer to the public routes in this repository's `routes.json`. For other routes leave `spree:route` out.
+- Route ids refer to the routes in the catalogue set in Spree (this repository's `routes.json` is one; the format is in
+  [route-catalogue.md](route-catalogue.md)). For other routes leave `spree:route` out.
 - The app's deep link, this site's page `run/` with `?date=YYYY-MM-DD&event=<event id>` (`.../spree-routes/run?date=…`), opens Spree with
   that run selected (it never starts the run); a calendar entry may carry it.
