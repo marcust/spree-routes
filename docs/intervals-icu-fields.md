@@ -134,7 +134,7 @@ Missing values fall back to built-in defaults.
 Timing: the upload waits 2 minutes after Stop (the finish screen can discard the run in that time) and is retried until
 it succeeds. Runs under 200 m or under 5 minutes are uploaded only when the athlete taps "upload".
 
-The run summary has: distance, moving time and average pace, stops taken out, one line per hard rep (pace, HR, target,
+The run summary has: distance, moving time and average pace, stops taken out, one line per hard interval (pace, HR, target,
 "✗ verfehlt" when missed from below), minutes above the HR cap, and notes such as walk breaks for the cap, targets the
 app eased off, the LTHR test estimate, gel cues and alerts held back on climbs.
 
