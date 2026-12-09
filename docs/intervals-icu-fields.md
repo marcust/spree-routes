@@ -51,7 +51,7 @@ Spree reads `workout_doc.steps`. A step with `steps` inside is a repeat: `reps` 
 
 | Step field | Use |
 |---|---|
-| `text` | the step name; spoken. Empty → "Zügig" for hard steps, "Locker" otherwise. Some names change behaviour (see the planning page): `Testlauf`, `Progression`, `Gehen`/`Gehpause`, `Steigerung`, `Antritt`, `Einlaufen` |
+| `text` | the step name; spoken. Empty → "Zügig" for hard steps, "Trabpause" ("Recovery jog" in English) for the recovery between hard steps, "Locker" otherwise. Some names change behaviour (see the planning page): `Testlauf`, `Progression`, `Gehen`/`Gehpause`, `Steigerung`, `Antritt`, `Einlaufen` |
 | `distance` | m; the step ends on this distance (GPS) |
 | `duration` | s; the step ends on this time if it has no `distance`. On distance steps intervals.icu adds an estimated duration: Spree uses it for countdowns, the briefing, the HR-ended maximum and the short-step fallback |
 | `reps`, `steps` | repeats |

@@ -78,7 +78,7 @@ What intervals.icu stores for the steps above (abridged):
 | **Intervals by time** | `5x` / `- Zügig 2m 106% Pace` / `- Traben 90s 85% Pace Z2 HR` | Intervals counted on moving time. Status at 30 s, halfway (intervals of 2 min or more), encouragement in the last 30 s (intervals of 90 s or more), pace alerts, interval summary. |
 | **Intervals by distance** | `6x` / `- Intervall 1km 104% Pace` / `- Traben 3m Z2 HR` | Intervals end on GPS distance. Halfway and last-30-s cues come from intervals.icu's estimated duration; no 30-s status. |
 | **Pyramids, ladders** | separate steps with different lengths, e.g. `- Zügig 1m` `- Traben 90s` `- Zügig 2m` … | One set ("Intervall k von n"); the briefing names the lengths ("fünf zügige Intervalle, 1-2-3-2-1 Minuten"). |
-| **Nested repeats / sets** | `2x` [`4x` 400 m + jog] + set break, or two `4x` blocks with a break step between | Each repeat block is a set: "Intervall 1 von 4, Set 1 von 2", "Letztes Intervall vom Set, alles rein, danach Pause 3 Minuten". |
+| **Nested repeats / sets** | `2x` [`4x` 400 m + jog] + set break, or two `4x` blocks with a break step between | Each repeat block is a set: "Intervall 1 von 4, Serie 1 von 2", "Letztes Intervall der Serie, alles rein, danach Serienpause 3 Minuten". |
 | **HR-ended recoveries** | tag `spree:hr_end=135` (example); recovery steps keep a time, e.g. `- Traben 3m Z2 HR` | Every RECOVERY step ends once HR has been under 135 for 5 s, or at its own duration. |
 | **Strides, surges** | `4x` / `- Steigerung 100mtr 110-120% Pace` / `- Traben 100mtr Z2 HR`; `Antritt` for surges | Short-step mode (under 200 m or 60 s): "3, 2, 1, Los" and an end beep, no words in between, one summary per set ("4 Steigerungen, schnellste drei achtundvierzig"). |
 | **Tempo, threshold, marathon or HM pace** | `- Schwelle 5km 100% Pace`, `- HM-Tempo 4km 97% Pace` | Pace alerts; steps over 2 km get a split each km ("Kilometer 3 von 5 im Schwelle, vier einunddreißig"). |
@@ -102,7 +102,7 @@ The examples are German, the default language; the English mode says the same in
 Zügig → Fast, Steigerung → Stride, Gehen → Walk, Testlauf → Test run).
 
 **Start.** "Los." at the start; after 30 seconds the briefing and the current step:
-"Heute: <title>, <planned distance>, etwa <planned time>. <one phrase per step or block>. Puls-Deckel in den ruhigen
+"Heute: <title>, <planned distance>, etwa <planned time>. <one phrase per step or block>. Puls-Obergrenze in den ruhigen
 Teilen: Zone 2 bis 152. <fuel>. <conditions>. Strecke: <route>. Jetzt: Einlaufen, 2 Kilometer, Zone 2 bis 152."
 The title is the event name without a leading emoji and without a trailing " - 10 km".
 
@@ -115,7 +115,7 @@ The title is the event name without a leading emoji and without a trailing " - 1
 
 **Step ends.** Steps of 30 s or more by time: "Noch 10 Sekunden." ("Noch 10 Sekunden, dann zügig 2 Minuten." before a
 hard step), "Noch 5 Sekunden.", then every step "3." "2." "1." and an end word: "Los." / "Pause vorbei, los." (into a
-hard step), "Intervall vorbei, erholen.", "Vorbei, auslaufen." (into the last easy step), "Weiter.", "Puls N,
+hard step; "Trabpause vorbei, los." after an unnamed recovery), "Intervall vorbei, erholen.", "Vorbei, auslaufen." (into the last easy step), "Weiter.", "Puls N,
 weitertraben." (after a walk), "Vorbei." (last step). After a hard step: "Intervall 1: vier vierzehn im Schnitt, Puls
 167." Near the end of the warm-up, before the first hard step: "Noch 500 Meter einlaufen, dann 5 Intervalle." (1 minute
 for a timed warm-up).
@@ -214,7 +214,7 @@ Tags: `spree:playlist=https://open.spotify.com/playlist/<id>`, `spree:playlist_n
 Cues:
 - 0:00 "Los."
 - 0:30 "Heute: Lockerer Lauf mit Steigerungen, 8,8 Kilometer, etwa 48 Minuten. 8 Kilometer locker, dann 4 mal 100
-  Meter Steigerung auf drei fünfundfünfzig, dazwischen 100 Meter traben, dann 100 Meter traben. Puls-Deckel in den
+  Meter Steigerung auf drei fünfundfünfzig, dazwischen 100 Meter traben, dann 100 Meter traben. Puls-Obergrenze in den
   ruhigen Teilen: Zone 2 bis 152. Verpflegung: keine nötig. Jetzt: Locker, 8 Kilometer, Zone 2 bis 152."
 - Early on: "Zone 1." then "Zone 2, hier bleiben."
 - Every km: "Kilometer 1, Pace fünf fünfundvierzig, Puls 139, gerade fünf vierzig."; every 10 minutes the summary.
@@ -244,7 +244,7 @@ Tags: `spree:hr_end=135` (example value).
 Cues:
 - 0:30 "Heute: 1000er mit Puls-Pausen, 9,5 Kilometer, etwa 50 Minuten. 2 Kilometer einlaufen, dann 6 mal 1 Kilometer
   Intervall auf vier zwanzig, dazwischen bis Puls unter 135 traben, dann 3 Minuten traben, dann 1,5 Kilometer
-  auslaufen. Puls-Deckel in den ruhigen Teilen: Zone 2 bis 152. Verpflegung: keine nötig. Jetzt: Einlaufen, 2
+  auslaufen. Puls-Obergrenze in den ruhigen Teilen: Zone 2 bis 152. Verpflegung: keine nötig. Jetzt: Einlaufen, 2
   Kilometer, Zone 2 bis 152."
 - km 1.5: "Noch 500 Meter einlaufen, dann 6 Intervalle."
 - "Noch 10 Sekunden, dann Intervall 1 Kilometer." "3." "2." "1." "Los. Intervall, 1 Kilometer, Ziel vier zwanzig.
@@ -273,7 +273,7 @@ Tags: `spree:fuel_carry=yes`, `spree:gel_km=7,13`, `spree:fuel_with=150 ml Wasse
 
 Cues:
 - 0:30 "Heute: Langer Lauf mit Progression, 19 Kilometer, etwa 1 Stunde 47 Minuten. 14 Kilometer locker, dann 4
-  Kilometer Progression auf vier dreiundfünfzig, dann 1 Kilometer auslaufen. Puls-Deckel in den ruhigen Teilen: Zone
+  Kilometer Progression auf vier dreiundfünfzig, dann 1 Kilometer auslaufen. Puls-Obergrenze in den ruhigen Teilen: Zone
   2 bis 152. Verpflegung mitnehmen, Gel bei Kilometer 7, 13, jeweils mit 150 ml Wasser. Jetzt: Locker, 14
   Kilometer, Zone 2 bis 152."
 - km 6.5: "Gleich Gel, bei Kilometer 7."; km 7: "Gel jetzt, mit 150 ml Wasser." (same at 12.5 and 13)
