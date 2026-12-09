@@ -27,7 +27,7 @@ are spoken as minutes and seconds per km ("vier zwanzig" = 4:20/km).
 3. **Give every easy, warm-up, cool-down and recovery step `Z2 HR`** (or the zone you want as its ceiling). On these
    steps the HR target is a cap: Spree tells the athlete to slow down above it and to walk if HR stays above it.
 4. **Recoveries are recognised by position:** an easy step right after a hard step, with another pace-hard step
-   later. HR-only reps (no pace) do not count for "later", so add a pace target of 90 % or more to HR-led reps.
+   later. HR-only intervals (no pace) do not count for "later", so add a pace target of 90 % or more to HR-led intervals.
 5. **Use the step names Spree keys on** where you want their behaviour: `Einlaufen` (warm-up), `Auslaufen`
    (cool-down), `Traben` (jog), `Zügig`, `Steigerung` (stride), `Antritt` (surge), `Progression`, `Testlauf`,
    `Gehen` / `Gehpause` (walk). Other names are spoken as written.
@@ -75,14 +75,14 @@ What intervals.icu stores for the steps above (abridged):
 |---|---|---|
 | **Easy run with HR cap** | `- Locker 10km 78-84% Pace Z2 HR` | Pace shown, the Z2 top is a ceiling. Zone cues ("Zone 1.", "Zone 2, hier bleiben."), slow-down and walk cues above the cap, one "ease off" if 8 % faster than the band. |
 | **Long run** | the same, longer; add fuel tags | Clock time in the 10-minute summaries when planned over 1 hour; gel cues from the tags. |
-| **Intervals by time** | `5x` / `- Zügig 2m 106% Pace` / `- Traben 90s 85% Pace Z2 HR` | Reps counted on moving time. Status at 30 s, halfway (reps of 2 min or more), encouragement in the last 30 s (reps of 90 s or more), pace alerts, rep summary. |
-| **Intervals by distance** | `6x` / `- Intervall 1km 104% Pace` / `- Traben 3m Z2 HR` | Reps end on GPS distance. Halfway and last-30-s cues come from intervals.icu's estimated duration; no 30-s status. |
-| **Pyramids, ladders** | separate steps with different lengths, e.g. `- Zügig 1m` `- Traben 90s` `- Zügig 2m` … | One set ("Abschnitt k von n"); the briefing names the lengths ("fünf zügige Abschnitte, 1-2-3-2-1 Minuten"). |
-| **Nested repeats / sets** | `2x` [`4x` 400 m + jog] + set break, or two `4x` blocks with a break step between | Each repeat block is a set: "Abschnitt 1 von 4, Set 1 von 2", "Letzter vom Set, alles rein, danach Pause 3 Minuten". |
+| **Intervals by time** | `5x` / `- Zügig 2m 106% Pace` / `- Traben 90s 85% Pace Z2 HR` | Intervals counted on moving time. Status at 30 s, halfway (intervals of 2 min or more), encouragement in the last 30 s (intervals of 90 s or more), pace alerts, interval summary. |
+| **Intervals by distance** | `6x` / `- Intervall 1km 104% Pace` / `- Traben 3m Z2 HR` | Intervals end on GPS distance. Halfway and last-30-s cues come from intervals.icu's estimated duration; no 30-s status. |
+| **Pyramids, ladders** | separate steps with different lengths, e.g. `- Zügig 1m` `- Traben 90s` `- Zügig 2m` … | One set ("Intervall k von n"); the briefing names the lengths ("fünf zügige Intervalle, 1-2-3-2-1 Minuten"). |
+| **Nested repeats / sets** | `2x` [`4x` 400 m + jog] + set break, or two `4x` blocks with a break step between | Each repeat block is a set: "Intervall 1 von 4, Serie 1 von 2", "Letztes Intervall der Serie, alles rein, danach Serienpause 3 Minuten". |
 | **HR-ended recoveries** | tag `spree:hr_end=135` (example); recovery steps keep a time, e.g. `- Traben 3m Z2 HR` | Every RECOVERY step ends once HR has been under 135 for 5 s, or at its own duration. |
 | **Strides, surges** | `4x` / `- Steigerung 100mtr 110-120% Pace` / `- Traben 100mtr Z2 HR`; `Antritt` for surges | Short-step mode (under 200 m or 60 s): "3, 2, 1, Los" and an end beep, no words in between, one summary per set ("4 Steigerungen, schnellste drei achtundvierzig"). |
 | **Tempo, threshold, marathon or HM pace** | `- Schwelle 5km 100% Pace`, `- HM-Tempo 4km 97% Pace` | Pace alerts; steps over 2 km get a split each km ("Kilometer 3 von 5 im Schwelle, vier einunddreißig"). |
-| **HR-led tempo** | `- Schwelle 20m 95-100% Pace Z4 HR` (pace for the classification, HR leads) | HR alerts after 90 s, pace only shown; rep summary with % time in the zone. |
+| **HR-led tempo** | `- Schwelle 20m 95-100% Pace Z4 HR` (pace for the classification, HR leads) | HR alerts after 90 s, pace only shown; interval summary with % time in the zone. |
 | **Progression** | `- Progression 4km 88-96% Pace`: name starts with `Progression` and a **range** (slow to fast) | The target moves from the slow to the fast end over the step; alerts only when slower than the moving target. A single value is a plain hard step. |
 | **LTHR field test** | `- Testlauf 30m` with **no target**, after a warm-up | No guidance; "Halbzeit", every 5 minutes the time left, then "Test geschafft. Schwellenpuls geschätzt N" (mean HR of the last 20 min). Needs 20 minutes or more of strap HR. The result can be written to intervals.icu (athlete's consent). |
 | **Time trial** | `- Testlauf 5km 100% Pace`: name starts with `Testlauf` **and** a hard target | Run like a race: km splits with the gap to the target ("Kilometer 2, vier achtundzwanzig, 4 Sekunden vor Plan"), no corrections, HR ceiling at 97 % of max. |
@@ -97,17 +97,17 @@ use a `Progression` step), pace-first steps with an HR target on a hard step (HR
 
 ## 4. What the athlete hears
 
-The examples are German, the default language; the English mode says the same in English ("Go.", "Rep 1 of 5",
+The examples are German, the default language; the English mode says the same in English ("Go.", "Interval 1 of 5",
 "10 seconds left"). Known German step names are translated in English mode (Einlaufen → Warm-up, Traben → Jog,
 Zügig → Fast, Steigerung → Stride, Gehen → Walk, Testlauf → Test run).
 
 **Start.** "Los." at the start; after 30 seconds the briefing and the current step:
-"Heute: <title>, <planned distance>, etwa <planned time>. <one phrase per step or block>. Puls-Deckel in den ruhigen
+"Heute: <title>, <planned distance>, etwa <planned time>. <one phrase per step or block>. Puls-Obergrenze in den ruhigen
 Teilen: Zone 2 bis 152. <fuel>. <conditions>. Strecke: <route>. Jetzt: Einlaufen, 2 Kilometer, Zone 2 bis 152."
 The title is the event name without a leading emoji and without a trailing " - 10 km".
 
 **Step starts.**
-- Hard: "Zügig, 2 Minuten, Ziel vier fünfzehn. Abschnitt 1 von 5." Last one: "Letzter Abschnitt."
+- Hard: "Zügig, 2 Minuten, Ziel vier fünfzehn. Intervall 1 von 5." Last one: "Letztes Intervall."
 - HR-led hard: "Schwelle, 20 Minuten, Zone 4, Puls 161 bis 169."
 - Recovery: "Traben, 90 Sekunden. Danach zügig 2 Minuten."
 - Easy with cap: "Locker, 8 Kilometer, Zone 2 bis 152." Without HR: "Locker, 8 Kilometer, um fünf dreiunddreißig."
@@ -115,17 +115,17 @@ The title is the event name without a leading emoji and without a trailing " - 1
 
 **Step ends.** Steps of 30 s or more by time: "Noch 10 Sekunden." ("Noch 10 Sekunden, dann zügig 2 Minuten." before a
 hard step), "Noch 5 Sekunden.", then every step "3." "2." "1." and an end word: "Los." / "Pause vorbei, los." (into a
-hard step), "Intervall vorbei, erholen.", "Vorbei, auslaufen." (into the last easy step), "Weiter.", "Puls N,
-weitertraben." (after a walk), "Vorbei." (last step). After a hard step: "Abschnitt 1: vier vierzehn im Schnitt, Puls
-167." Near the end of the warm-up, before the first hard step: "Noch 500 Meter einlaufen, dann 5 Abschnitte." (1 minute
+hard step; "Trabpause vorbei, los." after an unnamed recovery), "Intervall vorbei, erholen.", "Vorbei, auslaufen." (into the last easy step), "Weiter.", "Puls N,
+weitertraben." (after a walk), "Vorbei." (last step). After a hard step: "Intervall 1: vier vierzehn im Schnitt, Puls
+167." Near the end of the warm-up, before the first hard step: "Noch 500 Meter einlaufen, dann 5 Intervalle." (1 minute
 for a timed warm-up).
 
-**During hard steps.** At 30 s (timed reps of 1 minute or more): "Pace vier zwölf, Ziel vier fünfzehn, Puls 160."
-Halfway (2 minutes or more): "Halbzeit." Last 30 s (90 s or more): "Stark, noch 30 Sekunden." or, on the last rep, "Letzter,
+**During hard steps.** At 30 s (timed intervals of 1 minute or more): "Pace vier zwölf, Ziel vier fünfzehn, Puls 160."
+Halfway (2 minutes or more): "Halbzeit." Last 30 s (90 s or more): "Stark, noch 30 Sekunden." or, on the last interval, "Letztes Intervall,
 alles rein." Pace alerts, judged on the step's average after 30 s moving, 20 s (too slow) or 30 s (too fast) outside
 the band: "Etwas schneller. Pace vier dreißig, Ziel vier fünfzehn." / "Etwas ruhiger. Pace vier null fünf, Ziel vier
 fünfzehn, Puls 172." A second one after 60 s if nothing improved, then "Okay, halte dieses Tempo." and silence for that
-rep. HR ceiling: "Tempo runter, Puls 182, Pace …" above 95 % of max HR for 20 s.
+interval. HR ceiling: "Tempo runter, Puls 182, Pace …" above 95 % of max HR for 20 s.
 
 **During easy and recovery steps with a cap.** "Tempo runter, Puls 155, Ziel Zone 2 bis 152, Pace fünf vierzig." (HR
 2 above the cap for 30 s; at most every 2 minutes), then "Puls sinkt, passt." or "Noch etwas langsamer. Puls 155, Ziel
@@ -145,21 +145,21 @@ mute guidance on the run screen. Structural cues (countdowns, step starts) are a
 
 ## 5. Limits and pitfalls
 
-- **The 90 % line.** A marathon-pace step at 88 % of threshold is an easy step for Spree: no pace alerts, no rep
+- **The 90 % line.** A marathon-pace step at 88 % of threshold is an easy step for Spree: no pace alerts, no interval
   summary. Make the fast end of every quality step 90 % or more; keep easy steps below.
-- **HR-only reps.** Reps with only an HR zone are hard, but the jogs between them are then easy steps, not recoveries:
-  no "Abschnitt k von n", no HR-ended recoveries. Add a pace target of 90 % or more to each rep; HR still leads.
+- **HR-only intervals.** Intervals with only an HR zone are hard, but the jogs between them are then easy steps, not recoveries:
+  no "Intervall k von n", no HR-ended recoveries. Add a pace target of 90 % or more to each interval; HR still leads.
 - **The last jog of a repeat** before the cool-down is an easy step (no hard step follows), so `spree:hr_end` does not
   apply to it and it runs its full length.
 - **`spree:hr_end` applies to every recovery** of the workout. The recovery's own duration is the maximum; give it
   one (`- Traben 3m Z2 HR`). `spree:hr_end_max` only matters for recoveries without a duration.
-- **Short steps** (under 60 s by time, under 200 m by distance) get no spoken start, no alerts, no per-rep summary.
-  Timed reps of 60-89 s get a status at 30 s but no halfway and no encouragement. Pace alerts need 30 s of running and
-  stop 15 s before the end, so reps under about 90 s are effectively self-paced.
+- **Short steps** (under 60 s by time, under 200 m by distance) get no spoken start, no alerts, no per-interval summary.
+  Timed intervals of 60-89 s get a status at 30 s but no halfway and no encouragement. Pace alerts need 30 s of running and
+  stop 15 s before the end, so intervals under about 90 s are effectively self-paced.
 - **Distance steps use GPS.** They end about 1 s early to make up for GPS lag. Under bridges, in tunnels or between tall
   buildings GPS distance drifts: plan intervals there by time. A short distance step whose GPS speed is poor ends on its
   planned duration ("Steigerung 3 nach Zeit").
-- **Stops.** Hard and test steps count moving time (a red light pauses the rep); easy, recovery and walk steps count
+- **Stops.** Hard and test steps count moving time (a red light pauses the interval); easy, recovery and walk steps count
   elapsed time (they run out while standing). Races do not detect stops.
 - **Terrain.** Spree does not know the route surface. If a stretch is unsafe for fast running (unpaved, a busy
   crossing), size the warm-up so the first hard step starts after it, and keep the steps in that order.
@@ -214,7 +214,7 @@ Tags: `spree:playlist=https://open.spotify.com/playlist/<id>`, `spree:playlist_n
 Cues:
 - 0:00 "Los."
 - 0:30 "Heute: Lockerer Lauf mit Steigerungen, 8,8 Kilometer, etwa 48 Minuten. 8 Kilometer locker, dann 4 mal 100
-  Meter Steigerung auf drei fünfundfünfzig, dazwischen 100 Meter traben, dann 100 Meter traben. Puls-Deckel in den
+  Meter Steigerung auf drei fünfundfünfzig, dazwischen 100 Meter traben, dann 100 Meter traben. Puls-Obergrenze in den
   ruhigen Teilen: Zone 2 bis 152. Verpflegung: keine nötig. Jetzt: Locker, 8 Kilometer, Zone 2 bis 152."
 - Early on: "Zone 1." then "Zone 2, hier bleiben."
 - Every km: "Kilometer 1, Pace fünf fünfundvierzig, Puls 139, gerade fünf vierzig."; every 10 minutes the summary.
@@ -244,18 +244,18 @@ Tags: `spree:hr_end=135` (example value).
 Cues:
 - 0:30 "Heute: 1000er mit Puls-Pausen, 9,5 Kilometer, etwa 50 Minuten. 2 Kilometer einlaufen, dann 6 mal 1 Kilometer
   Intervall auf vier zwanzig, dazwischen bis Puls unter 135 traben, dann 3 Minuten traben, dann 1,5 Kilometer
-  auslaufen. Puls-Deckel in den ruhigen Teilen: Zone 2 bis 152. Verpflegung: keine nötig. Jetzt: Einlaufen, 2
+  auslaufen. Puls-Obergrenze in den ruhigen Teilen: Zone 2 bis 152. Verpflegung: keine nötig. Jetzt: Einlaufen, 2
   Kilometer, Zone 2 bis 152."
-- km 1.5: "Noch 500 Meter einlaufen, dann 6 Abschnitte."
+- km 1.5: "Noch 500 Meter einlaufen, dann 6 Intervalle."
 - "Noch 10 Sekunden, dann Intervall 1 Kilometer." "3." "2." "1." "Los. Intervall, 1 Kilometer, Ziel vier zwanzig.
-  Abschnitt 1 von 6."
-- In the rep: "Halbzeit." / "Etwas schneller. Pace vier einunddreißig, Ziel vier zwanzig." / "Stark, noch 30
+  Intervall 1 von 6."
+- In the interval: "Halbzeit." / "Etwas schneller. Pace vier einunddreißig, Ziel vier zwanzig." / "Stark, noch 30
   Sekunden."
-- End: "3." "2." "1." "Intervall vorbei, erholen. Abschnitt 1: vier achtzehn im Schnitt, Puls 168. Traben, bis Puls
+- End: "3." "2." "1." "Intervall vorbei, erholen. Intervall 1: vier achtzehn im Schnitt, Puls 168. Traben, bis Puls
   unter 135. Danach Intervall 1 Kilometer."
 - HR under 135 for 5 s (or 3 minutes up): "Pause vorbei, los. Puls unter 135. Intervall, 1 Kilometer, Ziel vier
-  zwanzig. Abschnitt 2 von 6."
-- Rep 6: "… Letzter Abschnitt." and "Letzter, alles rein." in its last 30 s; after it "Intervall vorbei." and the jog
+  zwanzig. Intervall 2 von 6."
+- Interval 6: "… Letztes Intervall." and "Letztes Intervall, alles rein." in its last 30 s; after it "Intervall vorbei." and the jog
   runs its full 3 minutes, then the cool-down.
 
 ### C. Long run with a progression finish and gels
@@ -273,12 +273,12 @@ Tags: `spree:fuel_carry=yes`, `spree:gel_km=7,13`, `spree:fuel_with=150 ml Wasse
 
 Cues:
 - 0:30 "Heute: Langer Lauf mit Progression, 19 Kilometer, etwa 1 Stunde 47 Minuten. 14 Kilometer locker, dann 4
-  Kilometer Progression auf vier dreiundfünfzig, dann 1 Kilometer auslaufen. Puls-Deckel in den ruhigen Teilen: Zone
+  Kilometer Progression auf vier dreiundfünfzig, dann 1 Kilometer auslaufen. Puls-Obergrenze in den ruhigen Teilen: Zone
   2 bis 152. Verpflegung mitnehmen, Gel bei Kilometer 7, 13, jeweils mit 150 ml Wasser. Jetzt: Locker, 14
   Kilometer, Zone 2 bis 152."
 - km 6.5: "Gleich Gel, bei Kilometer 7."; km 7: "Gel jetzt, mit 150 ml Wasser." (same at 12.5 and 13)
 - Summaries carry the clock: "…, es ist 10 Uhr 42."
-- km 13.5: "Noch 500 Meter locker, dann 1 Abschnitt."
+- km 13.5: "Noch 500 Meter locker, dann 1 Intervall."
 - "3." "2." "1." "Los. Progression, 4 Kilometer, von fünf null sieben auf vier einundvierzig."
 - Inside: "Kilometer 1 von 4 im Progression, fünf null zwei." Alerts only if slower than the moving target.
 - End: "Vorbei, auslaufen. Progression: vier vierundfünfzig im Schnitt, Puls 163. Auslaufen, 1 Kilometer, Zone 2 bis
@@ -320,13 +320,13 @@ intervals.icu.
 - [ ] Pace targets in `% Pace`; HR targets as zones (`Zn HR`); no bpm after a pace.
 - [ ] Every quality step's pace (fast end) is 90 % of threshold or more; every easy step is below 90 %.
 - [ ] Every easy, warm-up, cool-down and recovery step has `Z2 HR` (or the cap you want).
-- [ ] HR-led reps also carry a pace of 90 % or more.
+- [ ] HR-led intervals also carry a pace of 90 % or more.
 - [ ] Progressions are named `Progression…` and have a slow-to-fast range; LTHR tests are `Testlauf` with no target
       and at least 20 minutes; time trials are `Testlauf` with a hard target.
-- [ ] Reps that need spoken coaching are 90 s / 400 m or longer; strides and surges are under 60 s / 200 m.
+- [ ] Intervals that need spoken coaching are 90 s / 400 m or longer; strides and surges are under 60 s / 200 m.
 - [ ] Recoveries meant to end on HR: `spree:hr_end` set and each recovery has a duration as its maximum.
 - [ ] Walk steps are named `Gehen` or `Gehpause` and last 60 s or more.
-- [ ] Distance reps are not planned where GPS is poor; otherwise use time.
+- [ ] Distance intervals are not planned where GPS is poor; otherwise use time.
 - [ ] Unsafe stretches for fast running are covered by the warm-up.
 - [ ] Fuel tags set for long runs and races (`spree:fuel_carry`, `spree:gel_km` or `spree:gel_min`,
       `spree:fuel_with`).
