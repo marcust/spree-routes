@@ -179,6 +179,9 @@ def test_static_routes_and_isolation(client: TestClient):
     assert client.get("/submit").status_code == 200
     assert client.get("/healthz").json()["status"] == "ok"
 
+    for path in ("/", "/routes.json", "/gpx/5.gpx", "/png/5.png", "/healthz"):
+        assert client.head(path).status_code == 200, f"HEAD {path} failed"
+
     assert client.get("/service/app.py").status_code == 404
     assert client.get("/.git/HEAD").status_code == 404
     assert client.get("/gpx/%2e%2e/routes.json").status_code == 404

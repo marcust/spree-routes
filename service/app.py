@@ -124,7 +124,7 @@ def create_app() -> FastAPI:
             headers=resp_headers,
         )
 
-    @app.get("/healthz")
+    @app.api_route("/healthz", methods=["GET", "HEAD"])
     async def healthz() -> Response:
         routes_file = static_dir / "routes.json"
         if not routes_file.is_file():
@@ -137,34 +137,34 @@ def create_app() -> FastAPI:
         return JSONResponse({"status": "ok"})
 
     # Explicitly whitelisted static catalogue routes (never expose /service, /.git, or /data).
-    @app.get("/")
-    @app.get("/index.html")
+    @app.api_route("/", methods=["GET", "HEAD"])
+    @app.api_route("/index.html", methods=["GET", "HEAD"])
     async def viewer_index() -> Response:
         return _safe_file(None, "index.html", "text/html; charset=utf-8")
 
-    @app.get("/routes.json")
+    @app.api_route("/routes.json", methods=["GET", "HEAD"])
     async def routes_json() -> Response:
         return _safe_file(None, "routes.json", "application/json", cors=True)
 
-    @app.get("/gpx/{filename}")
+    @app.api_route("/gpx/{filename}", methods=["GET", "HEAD"])
     async def gpx_file(filename: str) -> Response:
         if not GPX_NAME_RE.match(filename):
             return JSONResponse({"error": "Not found"}, status_code=404)
         return _safe_file("gpx", filename, "application/gpx+xml", cors=True)
 
-    @app.get("/png/{filename}")
+    @app.api_route("/png/{filename}", methods=["GET", "HEAD"])
     async def png_file(filename: str) -> Response:
         if not PNG_NAME_RE.match(filename):
             return JSONResponse({"error": "Not found"}, status_code=404)
         return _safe_file("png", filename, "image/png", cors=True)
 
-    @app.get("/run")
-    @app.get("/run/")
-    @app.get("/run/index.html")
+    @app.api_route("/run", methods=["GET", "HEAD"])
+    @app.api_route("/run/", methods=["GET", "HEAD"])
+    @app.api_route("/run/index.html", methods=["GET", "HEAD"])
     async def run_deeplink() -> Response:
         return _safe_file("run", "index.html", "text/html; charset=utf-8")
 
-    @app.get("/submit")
+    @app.api_route("/submit", methods=["GET", "HEAD"])
     async def submit_form() -> Response:
         return HTMLResponse(render_submit_form(), headers={"Cache-Control": "no-store"})
 
