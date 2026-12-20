@@ -3,11 +3,54 @@
 Public running routes for the Spree run app: `routes.json` lists each route (id, name, km, GPX and PNG URL).
 GPX files open in Komoot, OsmAnd or any app that imports GPX for turn-by-turn navigation.
 
-Generated from the sports repo (`tools/routes`); do not edit by hand.
+Generated from the sports repo (`tools/routes`) and curated community submissions via `routes.runspree.app`.
 
 Routes marked "(neu)" (6, 9-treptow, 15, 18, 19, 26, 32) are drawn from map data, not from a run: built from
 [BBBike](https://github.com/eserte/bbbike)'s Berlin data (GPL) with the fewest traffic lights, `km_min`/`km_max` are the
 map length. All others come from GPS runs.
+
+## Route submission service (`routes.runspree.app`)
+
+Located in [`service/`](service/), deployed as a hardened container on valine (`127.0.0.1:18083`) behind Caddy.
+
+- `GET /`: serves this static route viewer (`index.html`, `routes.json`, `gpx/`, `png/`, `/run/`). `/service` and `/.git` are not web-accessible.
+- `GET /submit`: upload form for GPX, TCX, or FIT files (max 10 MB, content-based detection, XML DTD/entities disabled).
+- `POST /submit` (`POST /api/submit` for JSON): validates GPS track points, strips all heart rate, timestamps, elevation, extensions, device/creator metadata, and personal data into a geometry-only GPX, stores the raw file in a private non-web-accessible quarantine directory (`/var/lib/spree-routes/quarantine`), and records metadata (including private contact email) in SQLite (`/var/lib/spree-routes/submissions.db`).
+- Nothing uploaded goes public automatically.
+
+### Redeploy
+
+```bash
+/home/marcus/web/spree-routes/service/redeploy.sh
+```
+
+Pulls `origin/main`, builds `valine/spree-routes:<short-sha>`, updates the compose image tag in `marcust/valine/stacks/spree-routes/compose.yaml`, restarts the container, and checks `http://127.0.0.1:18083/healthz`.
+
+### Review CLI
+
+Run on valine (uses `uv` with `defusedxml`, `staticmap`, and `pillow`):
+
+```bash
+REVIEW=/home/marcus/web/spree-routes/service/spree-routes-review
+
+# List pending submissions (emails hidden unless --show-email is passed)
+$REVIEW list
+$REVIEW list --status all
+
+# Show full metadata, private email, start/end coords, OSM preview link
+$REVIEW show <id>
+
+# Dry-run or approve (simplifies to ~10 m, writes clean GPX, renders PNG,
+# updates routes.json, commits & pushes to main, deletes quarantined original)
+$REVIEW approve <id> --route-id <slug> --dry-run
+$REVIEW approve <id> --route-id <slug> [--name "Display Name"] [--km 10] [--no-push]
+
+# Reject and delete quarantined original (+ sanitized GPX)
+$REVIEW reject <id> --reason "Too close to residential address"
+
+# Permanently delete a submission row and its files (e.g. test cleanup)
+$REVIEW delete <id>
+```
 
 ## Docs
 

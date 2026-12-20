@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec uv run -q --with defusedxml --with staticmap --with pillow python3 "$DIR/review.py" "$@"

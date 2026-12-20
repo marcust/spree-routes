@@ -1,0 +1,7 @@
+service/__pycache__/
+service/.pytest_cache/
+service/.venv/
+*.db
+*.db-wal
+*.db-shm
+.DS_Store

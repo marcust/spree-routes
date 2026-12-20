@@ -1,0 +1,361 @@
+"""Automated tests for the Spree route-upload service and review CLI."""
+from __future__ import annotations
+
+import importlib
+import io
+import json
+import os
+import re
+import sqlite3
+import struct
+import subprocess
+import sys
+import zlib
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+SERVICE_DIR = Path(__file__).resolve().parent
+REPO_ROOT = SERVICE_DIR.parent
+FIT_SAMPLES_DIR = Path("/home/marcus/android-apps/spree/docs/fit-ecosystem/samples")
+
+sys.path.insert(0, str(SERVICE_DIR))
+
+
+def _fit_crc(data: bytes) -> int:
+    crc = 0
+    table = (
+        0x0000, 0xCC01, 0xD801, 0x1400, 0xF001, 0x3C00, 0x2800, 0xE401,
+        0xA001, 0x6C00, 0x7800, 0xB401, 0x5000, 0x9C01, 0x8801, 0x4400,
+    )
+    for b in data:
+        tmp = table[crc & 0xF]
+        crc = (crc >> 4) & 0x0FFF
+        crc ^= tmp ^ table[b & 0xF]
+        tmp = table[crc & 0xF]
+        crc = (crc >> 4) & 0x0FFF
+        crc ^= tmp ^ table[(b >> 4) & 0xF]
+    return crc
+
+
+def _build_minimal_fit_no_gps() -> bytes:
+    """Build a syntactically valid FIT file containing a record message with HR only (no GPS)."""
+    # Definition message for local msg 0, global msg 20 (record): 1 field = heart_rate (field 3, uint8)
+    defn = bytes([0x40, 0x00, 0x00, 20, 0x00, 0x01, 0x03, 0x01, 0x02])
+    # Data message for local msg 0: heart_rate = 152
+    rec1 = bytes([0x00, 152])
+    rec2 = bytes([0x00, 155])
+    payload = defn + rec1 + rec2
+    header_wo_crc = struct.pack("<BBHI4s", 14, 0x20, 2100, len(payload), b".FIT")
+    header_crc = struct.pack("<H", _fit_crc(header_wo_crc))
+    body = header_wo_crc + header_crc + payload
+    return body + struct.pack("<H", _fit_crc(body))
+
+
+def _dirty_gpx_from_repo() -> bytes:
+    base = (REPO_ROOT / "gpx" / "5.gpx").read_text(encoding="utf-8")
+    dirty = base.replace(
+        'creator="sports tools/routes/export_routes.py"',
+        'creator="Garmin Forerunner 965 SECRET-DEVICE"',
+    )
+    dirty = dirty.replace(
+        "<trk>",
+        "<metadata><author><name>Secret Runner Alice</name>"
+        '<email id="alice" domain="private.example"/></author></metadata>\n'
+        '<wpt lat="52.509000" lon="13.423000"><name>My Home Door</name></wpt>\n  <trk>',
+    )
+    dirty = re.sub(
+        r'(<trkpt lat="[^"]+" lon="[^"]+")/>',
+        r'\1><ele>42.5</ele><time>2026-12-01T07:15:30Z</time>'
+        r'<extensions><hr>168</hr><cadence>87</cadence></extensions></trkpt>',
+        dirty,
+        count=5,
+    )
+    return dirty.encode("utf-8")
+
+
+def _sample_tcx() -> bytes:
+    pts = [
+        (52.509290, 13.423278),
+        (52.510100, 13.424000),
+        (52.511000, 13.425000),
+        (52.511500, 13.426500),
+    ]
+    tp_xml = "\n".join(
+        f"""
+        <Trackpoint>
+          <Time>2026-12-01T08:00:0{i}Z</Time>
+          <Position>
+            <LatitudeDegrees>{lat:.6f}</LatitudeDegrees>
+            <LongitudeDegrees>{lon:.6f}</LongitudeDegrees>
+          </Position>
+          <AltitudeMeters>38.0</AltitudeMeters>
+          <HeartRateBpm><Value>172</Value></HeartRateBpm>
+        </Trackpoint>"""
+        for i, (lat, lon) in enumerate(pts)
+    )
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
+  <Activities>
+    <Activity Sport="Running">
+      <Lap StartTime="2026-12-01T08:00:00Z">
+        <Track>{tp_xml}
+          <Trackpoint>
+            <Time>2026-12-01T08:01:00Z</Time>
+            <HeartRateBpm><Value>175</Value></HeartRateBpm>
+          </Trackpoint>
+        </Track>
+      </Lap>
+      <Creator><Name>SecretWatch 9000</Name></Creator>
+    </Activity>
+  </Activities>
+  <Author><Name>Secret Author</Name></Author>
+</TrainingCenterDatabase>
+""".encode("utf-8")
+
+
+@pytest.fixture()
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    data_dir = tmp_path / "data"
+    monkeypatch.setenv("STATIC_DIR", str(REPO_ROOT))
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    monkeypatch.setenv("RATE_LIMIT_IP_PER_HOUR", "50")
+    monkeypatch.setenv("RATE_LIMIT_IP_PER_DAY", "100")
+    monkeypatch.setenv("RATE_LIMIT_EMAIL_PER_DAY", "10")
+
+    import app as app_mod
+
+    importlib.reload(app_mod)
+    test_app = app_mod.create_app()
+    with TestClient(test_app) as tc:
+        tc.data_dir = data_dir  # type: ignore[attr-defined]
+        yield tc
+
+
+def _post_submit(
+    client: TestClient,
+    filename: str,
+    content: bytes,
+    name: str = "Test Route",
+    email: str = "runner@example.com",
+    consent: str = "yes",
+    website: str = "",
+    headers: dict[str, str] | None = None,
+):
+    hdrs = {"Accept": "application/json"}
+    if headers:
+        hdrs.update(headers)
+    data = {
+        "suggested_name": name,
+        "contact_email": email,
+        "website": website,
+    }
+    if consent is not None:
+        data["consent"] = consent
+    return client.post(
+        "/submit",
+        data=data,
+        files={"file": (filename, io.BytesIO(content), "application/octet-stream")},
+        headers=hdrs,
+    )
+
+
+def test_static_routes_and_isolation(client: TestClient):
+    r_index = client.get("/")
+    assert r_index.status_code == 200
+    assert "Spree Routen" in r_index.text
+    assert "/submit" in r_index.text
+
+    r_json = client.get("/routes.json")
+    assert r_json.status_code == 200
+    assert r_json.headers.get("access-control-allow-origin") == "*"
+    routes = r_json.json()["routes"]
+    assert any(r["id"] == "5" for r in routes)
+
+    assert client.get("/gpx/5.gpx").status_code == 200
+    assert client.get("/png/5.png").status_code == 200
+    assert client.get("/run/").status_code == 200
+    assert client.get("/submit").status_code == 200
+    assert client.get("/healthz").json()["status"] == "ok"
+
+    assert client.get("/service/app.py").status_code == 404
+    assert client.get("/.git/HEAD").status_code == 404
+    assert client.get("/gpx/%2e%2e/routes.json").status_code == 404
+    assert client.get("/gpx/..%2fservice%2fapp.py").status_code == 404
+    assert client.get("/png/%2e%2e/routes.json").status_code == 404
+
+
+def test_real_gpx_sanitization_and_metrics(client: TestClient):
+    dirty = _dirty_gpx_from_repo()
+    resp = _post_submit(client, "renamed.bin", dirty, name="Oberbaum Test", email="secret-alice@example.com")
+    assert resp.status_code == 201, resp.text
+    body = resp.json()
+    assert body["format"] == "gpx"
+    assert body["status"] == "pending"
+    assert 4.9 <= body["km"] <= 5.5
+    assert body["bbox"] == [52.501038, 13.423278, 52.511112, 13.446305]
+    assert body["point_count"] > 100
+
+    sanitized_path = client.data_dir / "sanitized" / f"{body['id']}.gpx"
+    sanitized = sanitized_path.read_text(encoding="utf-8")
+    for forbidden in (
+        ">168<", "<hr", "<time", "<ele", "Garmin", "SECRET-DEVICE",
+        "Secret Runner Alice", "My Home Door", "<wpt", "cadence", "secret-alice@example.com",
+    ):
+        assert forbidden not in sanitized
+    assert "<trkpt lat=" in sanitized
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(sanitized)
+    allowed_tags = {"gpx", "trk", "name", "trkseg", "trkpt"}
+    for el in root.iter():
+        local = el.tag.rsplit("}", 1)[-1]
+        assert local in allowed_tags, f"unexpected tag {local}"
+        if local == "trkpt":
+            assert set(el.attrib.keys()) == {"lat", "lon"}
+            assert list(el) == []
+    assert sanitized_path.stat().st_mode & 0o777 == 0o600
+
+    q_path = client.data_dir / "quarantine" / f"{body['id']}.gpx"
+    assert q_path.is_file()
+    assert q_path.stat().st_mode & 0o777 == 0o600
+
+    # Duplicate pending upload rejected
+    dup = _post_submit(client, "again.gpx", dirty, name="Oberbaum Test", email="other@example.com")
+    assert dup.status_code == 409
+
+
+def test_tcx_upload_and_sanitization(client: TestClient):
+    resp = _post_submit(client, "run.unknown", _sample_tcx(), name="TCX Park Loop")
+    assert resp.status_code == 201, resp.text
+    body = resp.json()
+    assert body["format"] == "tcx"
+    assert body["point_count"] == 4
+    sanitized = (client.data_dir / "sanitized" / f"{body['id']}.gpx").read_text(encoding="utf-8")
+    for forbidden in ("172", "175", "HeartRate", "Time", "SecretWatch", "Secret Author", "Altitude"):
+        assert forbidden not in sanitized
+
+
+def test_fit_with_and_without_gps(client: TestClient):
+    no_gps = _build_minimal_fit_no_gps()
+    resp_no = _post_submit(client, "indoor.fit", no_gps, name="Indoor No GPS")
+    assert resp_no.status_code == 400
+    assert "GPS" in resp_no.json()["error"]
+
+    if FIT_SAMPLES_DIR.is_dir():
+        indoor_sample = FIT_SAMPLES_DIR / "GoldenCheetah_GoldenCheetah__Indoor_Cycling2smO2sensors.fit"
+        if indoor_sample.is_file():
+            r_in = _post_submit(client, "indoor2.fit", indoor_sample.read_bytes(), name="Indoor Sample")
+            assert r_in.status_code == 400
+
+        gps_samples = [
+            p for p in sorted(FIT_SAMPLES_DIR.glob("*.fit"))
+            if "Indoor" not in p.name
+        ]
+        found_valid = False
+        for sample in gps_samples[:10]:
+            raw = sample.read_bytes()
+            if len(raw) > 10 * 1024 * 1024:
+                continue
+            r_ok = _post_submit(client, "renamed.dat", raw, name="FIT Sample Route")
+            if r_ok.status_code == 201:
+                body = r_ok.json()
+                assert body["format"] == "fit"
+                assert body["point_count"] >= 2
+                sanitized = (client.data_dir / "sanitized" / f"{body['id']}.gpx").read_text(encoding="utf-8")
+                assert "<trkpt lat=" in sanitized
+                assert "<time" not in sanitized
+                assert "<hr" not in sanitized
+                found_valid = True
+                break
+        assert found_valid, "Expected at least one FIT sample with valid GPS records"
+
+
+def test_reject_bogus_and_xxe_and_oversized(client: TestClient):
+    r_txt = _post_submit(client, "fake.gpx", b"hello world this is not gpx")
+    assert r_txt.status_code == 400
+
+    xxe = (
+        b'<?xml version="1.0"?>'
+        b'<!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>'
+        b'<gpx><trk><trkseg><trkpt lat="52.5" lon="13.4">&xxe;</trkpt></trkseg></trk></gpx>'
+    )
+    r_xxe = _post_submit(client, "evil.gpx", xxe)
+    assert r_xxe.status_code == 400
+
+    r_html = _post_submit(client, "page.gpx", b"<html><body>hi</body></html>")
+    assert r_html.status_code == 400
+
+    r_big = _post_submit(client, "big.gpx", b"x" * (10 * 1024 * 1024 + 1))
+    assert r_big.status_code == 413
+
+
+def test_honeypot_and_consent_and_validation(client: TestClient):
+    gpx_bytes = (REPO_ROOT / "gpx" / "5.gpx").read_bytes()
+    assert _post_submit(client, "5.gpx", gpx_bytes, website="https://spam.invalid").status_code == 400
+    assert _post_submit(client, "5.gpx", gpx_bytes, consent="").status_code == 400
+    assert _post_submit(client, "5.gpx", gpx_bytes, email="not-an-email").status_code == 400
+    assert _post_submit(client, "5.gpx", gpx_bytes, name="a").status_code == 400
+
+    with sqlite3.connect(client.data_dir / "submissions.db") as conn:
+        count = conn.execute("SELECT COUNT(*) FROM submissions").fetchone()[0]
+    assert count == 0
+
+
+def test_rate_limits(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    data_dir = tmp_path / "rl_data"
+    monkeypatch.setenv("STATIC_DIR", str(REPO_ROOT))
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    monkeypatch.setenv("RATE_LIMIT_IP_PER_HOUR", "2")
+    monkeypatch.setenv("RATE_LIMIT_IP_PER_DAY", "10")
+    monkeypatch.setenv("RATE_LIMIT_EMAIL_PER_DAY", "1")
+
+    import app as app_mod
+
+    importlib.reload(app_mod)
+    with TestClient(app_mod.create_app()) as tc:
+        gpx1 = (REPO_ROOT / "gpx" / "5.gpx").read_bytes()
+        gpx2 = (REPO_ROOT / "gpx" / "6.gpx").read_bytes()
+        assert _post_submit(tc, "5.gpx", gpx1, email="one@example.com").status_code == 201
+        # Same email hits email limit (1/day)
+        r_email = _post_submit(tc, "6.gpx", gpx2, email="one@example.com")
+        assert r_email.status_code == 429
+        # IP limit is 2/hour, so third request from same IP hits IP limit
+        r_ip = _post_submit(tc, "6.gpx", gpx2, email="two@example.com")
+        assert r_ip.status_code == 429
+
+
+def test_review_cli_workflow(client: TestClient, tmp_path: Path):
+    gpx_bytes = (REPO_ROOT / "gpx" / "5.gpx").read_bytes()
+    resp = _post_submit(client, "5.gpx", gpx_bytes, name="CLI Test Route", email="cli@example.com")
+    assert resp.status_code == 201
+    sub_id = resp.json()["id"]
+
+    review_script = SERVICE_DIR / "review.py"
+    base_cmd = [sys.executable, str(review_script), "--data-dir", str(client.data_dir), "--repo-dir", str(REPO_ROOT)]
+
+    listed = subprocess.run([*base_cmd, "list"], capture_output=True, text=True, check=True)
+    assert sub_id in listed.stdout
+    assert "cli@example.com" not in listed.stdout
+
+    shown = subprocess.run([*base_cmd, "show", sub_id], capture_output=True, text=True, check=True)
+    assert "cli@example.com" in shown.stdout
+    assert "openstreetmap.org" in shown.stdout
+
+    dry = subprocess.run(
+        [*base_cmd, "approve", sub_id, "--route-id", "test-dry-run", "--dry-run"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "test-dry-run" in dry.stdout
+    assert "routes.runspree.app/gpx/test-dry-run.gpx" in dry.stdout
+
+    rej = subprocess.run([*base_cmd, "reject", sub_id, "--reason", "test"], capture_output=True, text=True, check=True)
+    assert "Quarantine deleted: True" in rej.stdout
+    assert not (client.data_dir / "quarantine" / f"{sub_id}.gpx").exists()
+
+    dele = subprocess.run([*base_cmd, "delete", sub_id], capture_output=True, text=True, check=True)
+    assert f"Deleted {sub_id}" in dele.stdout
+    listed_after = subprocess.run([*base_cmd, "list", "--status", "all"], capture_output=True, text=True, check=True)
+    assert "No submissions" in listed_after.stdout
