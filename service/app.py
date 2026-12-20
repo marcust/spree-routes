@@ -1,6 +1,7 @@
 """Spree route-upload and static viewer service."""
 from __future__ import annotations
 
+import hmac
 import ipaddress
 import json
 import logging
@@ -21,6 +22,7 @@ from storage import (
     check_rate_limit,
     connect_db,
     init_db,
+    list_pending_submissions,
     record_rate_limit,
     save_submission,
 )
@@ -54,12 +56,23 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
+def _sanitize_filename(raw: str | None) -> str | None:
+    cleaned = CONTROL_RE.sub("", str(raw or "")).strip()
+    if not cleaned:
+        return None
+    base = re.split(r"[/\\]", cleaned)[-1].strip()[:200]
+    if not base or base in (".", ".."):
+        return None
+    return base
+
+
 def create_app() -> FastAPI:
     static_dir = Path(os.environ.get("STATIC_DIR", "/repo")).resolve()
     data_dir = Path(os.environ.get("DATA_DIR", "/data")).resolve()
     ip_per_hour = _env_int("RATE_LIMIT_IP_PER_HOUR", 10)
     ip_per_day = _env_int("RATE_LIMIT_IP_PER_DAY", 30)
     email_per_day = _env_int("RATE_LIMIT_EMAIL_PER_DAY", 5)
+    watch_token = os.environ.get("SPREE_WATCH_TOKEN", "").strip()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -144,6 +157,20 @@ def create_app() -> FastAPI:
         except Exception:
             return JSONResponse({"status": "error", "detail": "database unavailable"}, status_code=503)
         return JSONResponse({"status": "ok"})
+
+    @app.get("/internal/pending-submissions")
+    async def internal_pending_submissions(request: Request) -> Response:
+        provided = request.headers.get("x-watch-token")
+        if (
+            not watch_token
+            or not provided
+            or not hmac.compare_digest(provided.encode("utf-8"), watch_token.encode("utf-8"))
+        ):
+            return JSONResponse({"detail": "Not Found"}, status_code=404)
+        return JSONResponse(
+            list_pending_submissions(data_dir),
+            headers={"Cache-Control": "no-store"},
+        )
 
     # Explicitly whitelisted static catalogue routes (never expose /service, /.git, or /data).
     @app.api_route("/", methods=["GET", "HEAD"])
@@ -369,6 +396,7 @@ def create_app() -> FastAPI:
                     suggested_name=raw_name,
                     contact_email=raw_email,
                     client_ip=client_ip,
+                    original_filename=_sanitize_filename(upload.filename),
                 )
             except DuplicateSubmissionError as exc:
                 return _error_response(str(exc), 409, wants_json, suggested_name=raw_name)

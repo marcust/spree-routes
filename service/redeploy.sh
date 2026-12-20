@@ -18,7 +18,7 @@ echo "Updating image tag in ${COMPOSE_FILE}..."
 sed -i -E "s|image: valine/spree-routes:[^[:space:]]+|image: ${IMAGE}|" "$COMPOSE_FILE"
 
 echo "Restarting container..."
-docker compose -f "$COMPOSE_FILE" up -d
+sudo docker compose -f "$COMPOSE_FILE" up -d
 
 echo "Waiting for health check at ${HEALTH_URL}..."
 for i in $(seq 1 15); do

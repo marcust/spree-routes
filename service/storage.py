@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS submissions (
     published_route_id TEXT,
     submitter_ip_hash TEXT NOT NULL,
     workout_json TEXT,
-    workout_text TEXT
+    workout_text TEXT,
+    original_filename TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_submissions_sha256_status
@@ -99,6 +100,8 @@ def init_db(data_dir: Path) -> None:
             conn.execute("ALTER TABLE submissions ADD COLUMN workout_json TEXT")
         if "workout_text" not in cols:
             conn.execute("ALTER TABLE submissions ADD COLUMN workout_text TEXT")
+        if "original_filename" not in cols:
+            conn.execute("ALTER TABLE submissions ADD COLUMN original_filename TEXT")
         conn.commit()
     target_db = db_path(data_dir)
     if target_db.exists():
@@ -170,6 +173,7 @@ def save_submission(
     suggested_name: str,
     contact_email: str,
     client_ip: str,
+    original_filename: str | None = None,
 ) -> dict[str, Any]:
     sha256 = hashlib.sha256(raw_bytes).hexdigest()
     ip_hash = hash_key(client_ip)
@@ -197,8 +201,9 @@ def save_submission(
                     id, sha256, original_format, km,
                     bbox_south, bbox_west, bbox_north, bbox_east,
                     point_count, submitted_at, contact_email, suggested_name,
-                    consent, status, submitter_ip_hash, workout_json, workout_text
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'pending', ?, ?, ?)
+                    consent, status, submitter_ip_hash, workout_json, workout_text,
+                    original_filename
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'pending', ?, ?, ?, ?)
                 """,
                 (
                     sub_id,
@@ -216,6 +221,7 @@ def save_submission(
                     ip_hash,
                     parsed.workout_json,
                     parsed.workout_text,
+                    original_filename,
                 ),
             )
             conn.commit()
@@ -247,3 +253,26 @@ def save_submission(
         "workout_steps": workout_steps,
         "workout_text": parsed.workout_text,
     }
+
+
+def list_pending_submissions(data_dir: Path) -> list[dict[str, Any]]:
+    with connect_db(data_dir) as conn:
+        rows = conn.execute(
+            """
+            SELECT id, suggested_name, original_filename, original_format, km, submitted_at, status
+            FROM submissions
+            WHERE status = 'pending'
+            ORDER BY submitted_at ASC
+            """
+        ).fetchall()
+    return [
+        {
+            "id": row["id"],
+            "suggested_name": row["suggested_name"],
+            "original_filename": row["original_filename"] or f"{row['id']}.{row['original_format']}",
+            "distance_km": round(float(row["km"]), 2),
+            "created_at": row["submitted_at"],
+            "status": row["status"],
+        }
+        for row in rows
+    ]

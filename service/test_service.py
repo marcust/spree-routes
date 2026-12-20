@@ -410,3 +410,87 @@ def test_fit_workout_extraction_and_review(client: TestClient):
     assert "spree://workout?" in shown.stdout
     assert "Einlaufen" in shown.stdout
     subprocess.run([*base_cmd, "delete", body["id"]], capture_output=True, text=True, check=True)
+
+
+def test_internal_pending_submissions_auth_and_payload(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    data_dir = tmp_path / "watch_data"
+    monkeypatch.setenv("STATIC_DIR", str(REPO_ROOT))
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    monkeypatch.setenv("RATE_LIMIT_IP_PER_HOUR", "50")
+    monkeypatch.setenv("RATE_LIMIT_IP_PER_DAY", "100")
+    monkeypatch.setenv("RATE_LIMIT_EMAIL_PER_DAY", "10")
+
+    import app as app_mod
+
+    # When SPREE_WATCH_TOKEN is unset/empty, endpoint always returns 404.
+    monkeypatch.delenv("SPREE_WATCH_TOKEN", raising=False)
+    importlib.reload(app_mod)
+    with TestClient(app_mod.create_app()) as tc:
+        assert tc.get("/internal/pending-submissions").status_code == 404
+        assert tc.get("/internal/pending-submissions", headers={"X-Watch-Token": ""}).status_code == 404
+        assert tc.get("/internal/pending-submissions", headers={"X-Watch-Token": "anything"}).status_code == 404
+
+    token = "test-watch-token-123456"
+    monkeypatch.setenv("SPREE_WATCH_TOKEN", token)
+    importlib.reload(app_mod)
+    with TestClient(app_mod.create_app()) as tc:
+        # Missing, empty, wrong, and non-ASCII tokens all return 404.
+        assert tc.get("/internal/pending-submissions").status_code == 404
+        assert tc.get("/internal/pending-submissions", headers={"X-Watch-Token": ""}).status_code == 404
+        assert tc.get("/internal/pending-submissions", headers={"X-Watch-Token": "wrong"}).status_code == 404
+        assert tc.get("/internal/pending-submissions", headers={b"X-Watch-Token": "héllo-töken".encode("latin-1")}).status_code == 404
+
+        # Valid token on empty queue.
+        r_empty = tc.get("/internal/pending-submissions", headers={"X-Watch-Token": token})
+        assert r_empty.status_code == 200
+        assert r_empty.json() == []
+        assert r_empty.headers.get("cache-control") == "no-store"
+
+        gpx_bytes = (REPO_ROOT / "gpx" / "5.gpx").read_bytes()
+        r1 = _post_submit(tc, "route-one.gpx", gpx_bytes, name="Route One", email="alice@private.example")
+        assert r1.status_code == 201, r1.text
+        id1 = r1.json()["id"]
+
+        r2 = _post_submit(
+            tc,
+            r"C:\Users\secret\route-two.tcx",
+            _sample_tcx(),
+            name="Route Two",
+            email="bob@private.example",
+        )
+        assert r2.status_code == 201, r2.text
+        id2 = r2.json()["id"]
+
+        with sqlite3.connect(data_dir / "submissions.db") as conn:
+            conn.execute("UPDATE submissions SET status = 'approved' WHERE id = ?", (id1,))
+            conn.commit()
+
+        r_list = tc.get("/internal/pending-submissions", headers={"X-Watch-Token": token})
+        assert r_list.status_code == 200
+        payload = r_list.json()
+        assert len(payload) == 1
+        item = payload[0]
+        assert set(item.keys()) == {
+            "id",
+            "suggested_name",
+            "original_filename",
+            "distance_km",
+            "created_at",
+            "status",
+        }
+        assert item["id"] == id2
+        assert item["suggested_name"] == "Route Two"
+        assert item["original_filename"] == "route-two.tcx"
+        assert item["status"] == "pending"
+        assert isinstance(item["distance_km"], (int, float))
+        assert item["created_at"]
+        for forbidden in ("alice@private.example", "bob@private.example", "contact_email", "submitter_ip_hash"):
+            assert forbidden not in r_list.text
+
+        # Null original_filename falls back to <id>.<format>.
+        with sqlite3.connect(data_dir / "submissions.db") as conn:
+            conn.execute("UPDATE submissions SET original_filename = NULL WHERE id = ?", (id2,))
+            conn.commit()
+        r_fallback = tc.get("/internal/pending-submissions", headers={"X-Watch-Token": token})
+        assert r_fallback.status_code == 200
+        assert r_fallback.json()[0]["original_filename"] == f"{id2}.tcx"
