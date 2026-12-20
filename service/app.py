@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import ipaddress
+import json
 import logging
 import os
 import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
@@ -22,7 +24,12 @@ from storage import (
     record_rate_limit,
     save_submission,
 )
-from templates import render_submit_form, render_success
+from templates import (
+    render_plan_error,
+    render_plan_trampoline,
+    render_submit_form,
+    render_success,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -32,6 +39,8 @@ logger = logging.getLogger("spree-routes")
 
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,63}$")
 CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]+")
+ROUTE_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
+DEFAULT_CATALOGUE_URL = "https://routes.runspree.app/routes.json"
 GPX_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+\.gpx$")
 PNG_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+\.png$")
 TRUTHY_CONSENT = {"yes", "on", "true", "1"}
@@ -163,6 +172,64 @@ def create_app() -> FastAPI:
     @app.api_route("/run/index.html", methods=["GET", "HEAD"])
     async def run_deeplink() -> Response:
         return _safe_file("run", "index.html", "text/html; charset=utf-8")
+
+    @app.api_route("/plan", methods=["GET", "HEAD"])
+    @app.api_route("/plan/", methods=["GET", "HEAD"])
+    async def plan_deeplink(request: Request) -> Response:
+        qp = request.query_params
+        route_id = CONTROL_RE.sub("", qp.get("route", "")).strip()
+        if not route_id or not ROUTE_ID_RE.match(route_id):
+            return HTMLResponse(
+                render_plan_error("Bitte gib eine gültige Route-ID an (?route=<id>)."),
+                status_code=400,
+                headers={"Cache-Control": "no-store"},
+            )
+
+        name = CONTROL_RE.sub(" ", qp.get("name", "")).strip()[:100] or None
+        km = CONTROL_RE.sub("", qp.get("km", "")).strip()[:20] or None
+        raw_cat = CONTROL_RE.sub("", qp.get("catalogue", "")).strip()[:500]
+        catalogue = raw_cat if raw_cat.startswith("https://") else DEFAULT_CATALOGUE_URL
+        text = qp.get("text", "")[:4000].strip() or None
+
+        route_found = False
+        routes_path = static_dir / "routes.json"
+        if routes_path.is_file():
+            try:
+                catalog = json.loads(routes_path.read_text(encoding="utf-8"))
+                match = next(
+                    (r for r in catalog.get("routes", []) if str(r.get("id")) == route_id),
+                    None,
+                )
+                if match is not None:
+                    route_found = True
+                    if not name and match.get("name"):
+                        name = str(match["name"])[:100]
+                    if not km and match.get("km") is not None:
+                        km = str(match["km"])
+            except Exception:
+                pass
+
+        params: dict[str, str] = {"route": route_id}
+        if name:
+            params["name"] = name
+        if km:
+            params["km"] = km
+        params["catalogue"] = catalogue
+        if text:
+            params["text"] = text
+        deep_link = "spree://plan?" + urlencode(params)
+
+        return HTMLResponse(
+            render_plan_trampoline(
+                route_id=route_id,
+                name=name,
+                km=km,
+                catalogue=catalogue,
+                deep_link=deep_link,
+                route_found=route_found,
+            ),
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.api_route("/submit", methods=["GET", "HEAD"])
     async def submit_form() -> Response:

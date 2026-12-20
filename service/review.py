@@ -17,6 +17,7 @@ import sqlite3
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlencode
 from xml.sax.saxutils import escape
 
 import defusedxml.ElementTree as DefusedET
@@ -148,6 +149,17 @@ def _delete_file(path: Path) -> bool:
     return False
 
 
+def _workout_step_count(row: sqlite3.Row) -> int | None:
+    keys = row.keys()
+    raw = row["workout_json"] if "workout_json" in keys else None
+    if not raw:
+        return None
+    try:
+        return int(json.loads(raw).get("step_count") or 0)
+    except Exception:
+        return None
+
+
 def cmd_list(args: argparse.Namespace) -> int:
     with connect(args.data_dir) as conn:
         if args.status == "all":
@@ -162,15 +174,17 @@ def cmd_list(args: argparse.Namespace) -> int:
         print(f"No submissions with status={args.status}.")
         return 0
 
-    header = f"{'ID':<18} {'Submitted':<20} {'Fmt':<4} {'km':>6} {'Pts':>6} {'Status':<9} {'Name'}"
+    header = f"{'ID':<18} {'Submitted':<20} {'Fmt':<4} {'km':>6} {'Pts':>6} {'Wkt':>5} {'Status':<9} {'Name'}"
     if args.show_email:
         header += "  [Email]"
     print(header)
     print("-" * len(header))
     for r in rows:
+        wkt_n = _workout_step_count(r)
+        wkt_col = f"{wkt_n}st" if wkt_n is not None else "-"
         line = (
             f"{r['id']:<18} {r['submitted_at']:<20} {r['original_format'].upper():<4} "
-            f"{r['km']:>6.2f} {r['point_count']:>6} {r['status']:<9} {r['suggested_name']}"
+            f"{r['km']:>6.2f} {r['point_count']:>6} {wkt_col:>5} {r['status']:<9} {r['suggested_name']}"
         )
         if args.show_email:
             line += f"  [{r['contact_email']}]"
@@ -225,6 +239,34 @@ def cmd_show(args: argparse.Namespace) -> int:
             f"https://www.openstreetmap.org/?mlat={start[0]:.6f}&mlon={start[1]:.6f}"
             f"#map=14/{start[0]:.6f}/{start[1]:.6f}"
         )
+
+    keys = row.keys()
+    wkt_json = row["workout_json"] if "workout_json" in keys else None
+    wkt_text = row["workout_text"] if "workout_text" in keys else None
+    if wkt_json or wkt_text:
+        print("")
+        print("Extracted workout:")
+        wname = row["suggested_name"]
+        if wkt_json:
+            try:
+                w = json.loads(wkt_json)
+                if w.get("name"):
+                    wname = str(w["name"])
+                    print(f"  Workout name:   {wname}")
+                sport_cat = " / ".join(str(x) for x in (w.get("sport"), w.get("category")) if x)
+                if sport_cat:
+                    print(f"  Sport/Category: {sport_cat}")
+                print(f"  Steps:          {w.get('step_count', 0)}")
+                if w.get("lap_count") is not None:
+                    print(f"  Executed laps:  {w.get('lap_count')} (matched to step: {w.get('matched_step_laps', 0)})")
+            except Exception as exc:
+                print(f"  (failed to parse workout_json: {exc})")
+        if wkt_text:
+            print("  Workout text (intervals.icu):")
+            for line in str(wkt_text).splitlines():
+                print(f"    {line}")
+            link = "spree://workout?" + urlencode({"text": str(wkt_text), "name": wname})
+            print(f"  Spree link:     {link}")
     return 0
 
 

@@ -9,13 +9,22 @@ Routes marked "(neu)" (6, 9-treptow, 15, 18, 19, 26, 32) are drawn from map data
 [BBBike](https://github.com/eserte/bbbike)'s Berlin data (GPL) with the fewest traffic lights, `km_min`/`km_max` are the
 map length. All others come from GPS runs.
 
+## Viewer features (`https://routes.runspree.app/`)
+
+- **Find running routes**: Leaflet map with "nur Routen in diesem Bereich", client-side place search via OpenStreetMap / Nominatim (throttled, on submit only, with attribution), distance filter buckets (`Alle`, `≤ 8 km`, `9–15 km`, `16–24 km`, `25+ km`), and list sorting by distance from the searched place or map center.
+- **"In Spree planen" button**: every route card links to the HTTPS trampoline:
+  `https://routes.runspree.app/plan?route=<id>&name=<urlencoded>&km=<km>&catalogue=https%3A%2F%2Froutes.runspree.app%2Froutes.json`
+  which forwards to `spree://plan?route=<id>&name=<urlencoded>&km=<km>&catalogue=<urlencoded>` (with a fallback page linking to `https://runspree.app/` if Spree is not installed). Missing `name`/`km` are filled from `routes.json`.
+
 ## Route submission service (`routes.runspree.app`)
 
 Located in [`service/`](service/), deployed as a hardened container on valine (`127.0.0.1:18083`) behind Caddy.
 
-- `GET /`: serves this static route viewer (`index.html`, `routes.json`, `gpx/`, `png/`, `/run/`). `/service` and `/.git` are not web-accessible.
-- `GET /submit`: upload form for GPX, TCX, or FIT files (max 10 MB, content-based detection, XML DTD/entities disabled).
+- `GET`/`HEAD /`: serves the static route viewer (`index.html`, `routes.json`, `gpx/`, `png/`, `/run/`, `/plan`). `/service` and `/.git` are not web-accessible.
+- `GET`/`HEAD /plan`: HTTPS trampoline to `spree://plan?...`.
+- `GET`/`HEAD /submit`: upload form for GPX, TCX, or FIT files (max 10 MB, content-based detection, XML DTD/entities disabled).
 - `POST /submit` (`POST /api/submit` for JSON): validates GPS track points, strips all heart rate, timestamps, elevation, extensions, device/creator metadata, and personal data into a geometry-only GPX, stores the raw file in a private non-web-accessible quarantine directory (`/var/lib/spree-routes/quarantine`), and records metadata (including private contact email) in SQLite (`/var/lib/spree-routes/submissions.db`).
+- **FIT workouts**: if an uploaded FIT contains `workout`/`workout_step` messages (e.g. from Spree), the service extracts a sanitized workout summary JSON and intervals.icu-style workout text (matching Spree's `WorkoutText.fromSteps` / `spree://workout` format; repeats collapsed, HR zone tags preferred over raw bpm, event IDs and measured lap HR stripped) alongside the submission metadata for review.
 - Nothing uploaded goes public automatically.
 
 ### Redeploy
@@ -33,11 +42,12 @@ Run on valine (uses `uv` with `defusedxml`, `staticmap`, and `pillow`):
 ```bash
 REVIEW=/home/marcus/web/spree-routes/service/spree-routes-review
 
-# List pending submissions (emails hidden unless --show-email is passed)
+# List pending submissions (emails hidden unless --show-email is passed; Wkt shows workout step count)
 $REVIEW list
 $REVIEW list --status all
 
-# Show full metadata, private email, start/end coords, OSM preview link
+# Show full metadata, private email, start/end coords, OSM preview link,
+# plus extracted workout text and spree://workout link when present
 $REVIEW show <id>
 
 # Dry-run or approve (simplifies to ~10 m, writes clean GPX, renders PNG,

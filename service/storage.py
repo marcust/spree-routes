@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import json
 import os
 import secrets
 import sqlite3
@@ -32,7 +33,9 @@ CREATE TABLE IF NOT EXISTS submissions (
     decided_at TEXT,
     decision_note TEXT,
     published_route_id TEXT,
-    submitter_ip_hash TEXT NOT NULL
+    submitter_ip_hash TEXT NOT NULL,
+    workout_json TEXT,
+    workout_text TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_submissions_sha256_status
@@ -91,6 +94,11 @@ def init_db(data_dir: Path) -> None:
     sanitized_dir(data_dir).mkdir(mode=0o700, parents=True, exist_ok=True)
     with connect_db(data_dir) as conn:
         conn.executescript(SCHEMA_SQL)
+        cols = {row["name"] for row in conn.execute("PRAGMA table_info(submissions)").fetchall()}
+        if "workout_json" not in cols:
+            conn.execute("ALTER TABLE submissions ADD COLUMN workout_json TEXT")
+        if "workout_text" not in cols:
+            conn.execute("ALTER TABLE submissions ADD COLUMN workout_text TEXT")
         conn.commit()
     target_db = db_path(data_dir)
     if target_db.exists():
@@ -189,8 +197,8 @@ def save_submission(
                     id, sha256, original_format, km,
                     bbox_south, bbox_west, bbox_north, bbox_east,
                     point_count, submitted_at, contact_email, suggested_name,
-                    consent, status, submitter_ip_hash
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'pending', ?)
+                    consent, status, submitter_ip_hash, workout_json, workout_text
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'pending', ?, ?, ?)
                 """,
                 (
                     sub_id,
@@ -206,6 +214,8 @@ def save_submission(
                     contact_email.strip(),
                     suggested_name.strip(),
                     ip_hash,
+                    parsed.workout_json,
+                    parsed.workout_text,
                 ),
             )
             conn.commit()
@@ -217,6 +227,13 @@ def save_submission(
                     pass
             raise
 
+    workout_steps = 0
+    if parsed.workout_json:
+        try:
+            workout_steps = int(json.loads(parsed.workout_json).get("step_count") or 0)
+        except Exception:
+            workout_steps = 0
+
     return {
         "id": sub_id,
         "format": parsed.format,
@@ -226,4 +243,7 @@ def save_submission(
         "submitted_at": submitted_at,
         "suggested_name": suggested_name.strip(),
         "status": "pending",
+        "has_workout": bool(parsed.workout_json),
+        "workout_steps": workout_steps,
+        "workout_text": parsed.workout_text,
     }

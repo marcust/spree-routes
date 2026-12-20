@@ -8,39 +8,129 @@
 <style>
   html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
   #app { display: flex; height: 100%; }
-  #list { width: 300px; overflow-y: auto; border-right: 1px solid #ddd; background: #fafafa; }
-  #list h1 { font-size: 18px; margin: 12px; }
+  #list { width: 340px; overflow-y: auto; border-right: 1px solid #ddd; background: #fafafa; }
+  #list h1 { font-size: 18px; margin: 12px 12px 4px; }
+  .submit-row { margin: 0 12px 10px; font-size: 13px; }
+  #submit-link { color: #d6336c; font-weight: 600; text-decoration: none; }
+  #submit-link:hover { text-decoration: underline; }
+  #controls { padding: 8px 12px; border-bottom: 1px solid #e5e5e5; background: #fff; }
+  #place-form { display: flex; gap: 6px; margin-bottom: 4px; }
+  #place-q { flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
+  #place-form button { padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px; background: #f3f3f3; cursor: pointer; font-size: 13px; }
+  #place-form button:hover { background: #e8e8e8; }
+  #place-clear { display: none; }
+  #place-status { font-size: 11px; color: #555; margin: 2px 0 4px; }
+  .attr { font-size: 10.5px; color: #777; margin: 0 0 8px; }
+  .attr a { color: #666; }
+  #km-filters { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .km-btn { padding: 4px 8px; font-size: 12px; border: 1px solid #ccc; border-radius: 999px; background: #fff; color: #333; cursor: pointer; }
+  .km-btn.active { background: #d6336c; border-color: #d6336c; color: #fff; font-weight: 600; }
+  #all, #area { display: block; margin: 0 0 4px; font-size: 13px; }
+  #count { margin: 4px 0 0; font-size: 12px; color: #666; }
   .route { padding: 10px 12px; border-bottom: 1px solid #eee; cursor: pointer; }
   .route:hover { background: #f0f0f0; }
   .route.active { background: #ffe3ee; border-left: 4px solid #d6336c; padding-left: 8px; }
-  .route .km { font-weight: 700; color: #d6336c; margin-right: 6px; }
-  .route .meta { font-size: 12px; color: #666; margin-top: 2px; }
-  .route a { font-size: 12px; margin-right: 8px; }
-  #map { flex: 1; }
-  #all, #area { display: block; margin: 0 12px 8px; font-size: 13px; }
   .route.hidden { display: none; }
-  #count { margin: 0 12px 8px; font-size: 12px; color: #666; }
-  @media (max-width: 700px) {
+  .route .km { font-weight: 700; color: #d6336c; margin-right: 6px; }
+  .route .meta { font-size: 12px; color: #666; margin-top: 3px; }
+  .route .actions { margin-top: 6px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .route a { font-size: 12px; color: #1565c0; }
+  .plan-btn {
+    display: inline-block; padding: 4px 10px; border-radius: 6px;
+    background: #1565c0; color: #fff !important; text-decoration: none;
+    font-size: 12px; font-weight: 600;
+  }
+  .plan-btn:hover { background: #0d47a1; }
+  #map { flex: 1; }
+  @media (max-width: 720px) {
     #app { flex-direction: column; }
-    #list { width: auto; height: 40%; border-right: 0; border-bottom: 1px solid #ddd; }
-    #map { height: 60%; }
+    #list { width: auto; height: 46%; border-right: 0; border-bottom: 1px solid #ddd; }
+    #map { height: 54%; }
   }
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="list"><h1>Spree Routen</h1><p style="margin:0 12px 10px;font-size:13px"><a id="submit-link" href="https://routes.runspree.app/submit" style="color:#d6336c;font-weight:600;text-decoration:none">+ Route einreichen / Share a route</a></p><label id="all"><input type="checkbox" id="showall"> alle zeigen</label>
-<label id="area"><input type="checkbox" id="inarea"> nur Routen in diesem Bereich</label></div>
+  <div id="list">
+    <h1>Spree Routen</h1>
+    <p class="submit-row"><a id="submit-link" href="https://routes.runspree.app/submit">+ Route einreichen / Share a route</a></p>
+    <div id="controls">
+      <form id="place-form">
+        <input id="place-q" type="search" placeholder="Ort suchen (z. B. Berlin)…" aria-label="Ort suchen">
+        <button type="submit">Suchen</button>
+        <button type="button" id="place-clear" title="Ort zurücksetzen">✕</button>
+      </form>
+      <div id="place-status"></div>
+      <div class="attr">Ortsuche © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> / <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener">Nominatim</a></div>
+      <div id="km-filters" role="group" aria-label="Distanzfilter">
+        <button type="button" class="km-btn active" data-bucket="all">Alle</button>
+        <button type="button" class="km-btn" data-bucket="short">≤ 8 km</button>
+        <button type="button" class="km-btn" data-bucket="mid">9–15 km</button>
+        <button type="button" class="km-btn" data-bucket="long">16–24 km</button>
+        <button type="button" class="km-btn" data-bucket="ultra">25+ km</button>
+      </div>
+      <label id="all"><input type="checkbox" id="showall"> alle zeigen</label>
+      <label id="area"><input type="checkbox" id="inarea"> nur Routen in diesem Bereich</label>
+      <div id="count"></div>
+    </div>
+    <div id="routes-container"></div>
+  </div>
   <div id="map"></div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+const CATALOGUE_URL = 'https://routes.runspree.app/routes.json';
+const PLAN_BASE_URL = 'https://routes.runspree.app/plan';
 const map = L.map('map').setView([52.5, 13.44], 13);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19, attribution: '&copy; OpenStreetMap-Mitwirkende'
 }).addTo(map);
+
 const layers = {};
 let current = null;
+let searchPin = null;
+let searchCenter = null; // [lat, lon] when a place search is active
+let activeBucket = 'all';
+let lastSearchAt = 0;
+
+function haversineKm(aLat, aLon, bLat, bLon) {
+  const R = 6371.0088;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(bLat - aLat);
+  const dLon = toRad(bLon - aLon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function routeCenter(r) {
+  if (!r.bbox || r.bbox.length < 4) return null;
+  return [(r.bbox[0] + r.bbox[2]) / 2, (r.bbox[1] + r.bbox[3]) / 2];
+}
+
+function matchesBucket(r, bucket) {
+  const km = Number(r.km) || 0;
+  if (bucket === 'short') return km <= 8;
+  if (bucket === 'mid') return km >= 9 && km <= 15;
+  if (bucket === 'long') return km >= 16 && km <= 24;
+  if (bucket === 'ultra') return km >= 25;
+  return true;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function planUrlFor(r) {
+  const params = new URLSearchParams({
+    route: String(r.id),
+    name: String(r.name || ''),
+    km: String(r.km ?? ''),
+    catalogue: CATALOGUE_URL,
+  });
+  return `${PLAN_BASE_URL}?${params.toString()}`;
+}
 
 function parseGpx(text) {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
@@ -75,45 +165,152 @@ async function show(r, el) {
 
 async function showAll(routes) {
   document.querySelectorAll('.route').forEach(e => e.classList.remove('active'));
+  if (!routes.length) return;
   const groups = await Promise.all(routes.map(layerFor));
   groups.forEach(g => g.addTo(map));
   map.fitBounds(L.featureGroup(groups).getBounds(), { padding: [30, 30] });
 }
 
 fetch('routes.json', { cache: 'no-cache' }).then(r => r.json()).then(({ routes }) => {
-  const list = document.getElementById('list');
+  const container = document.getElementById('routes-container');
+  const count = document.getElementById('count');
   const els = {};
+  const entries = [];
+
   routes.forEach(r => {
     const el = document.createElement('div');
     el.className = 'route';
     const range = r.km_min === r.km_max ? `${r.km_min} km` : `${r.km_min}–${r.km_max} km`;
-    el.innerHTML = `<span class="km">${r.km} km</span>${r.name}
-      <div class="meta">gemessen ${range} · <a href="${r.gpx}" download>GPX</a><a href="${r.png}" target="_blank">Bild</a></div>`;
-    el.onclick = e => { if (e.target.tagName !== 'A') show(r, el); };
-    list.appendChild(el);
+    const planHref = escapeHtml(planUrlFor(r));
+    el.innerHTML = `<span class="km">${escapeHtml(r.km)} km</span>${escapeHtml(r.name)}
+      <div class="meta">gemessen ${escapeHtml(range)}<span class="dist"></span></div>
+      <div class="actions">
+        <a class="plan-btn" href="${planHref}">In Spree planen</a>
+        <a href="${escapeHtml(r.gpx)}" download>GPX</a>
+        <a href="${escapeHtml(r.png)}" target="_blank" rel="noopener">Bild</a>
+      </div>`;
+    el.onclick = e => { if (!e.target.closest('a')) show(r, el); };
+    container.appendChild(el);
     els[r.id] = [r, el];
+    entries.push({ r, el, distEl: el.querySelector('.dist') });
   });
-  const count = document.createElement('div');
-  count.id = 'count';
-  document.getElementById('area').after(count);
-  function filterArea() {
-    const on = document.getElementById('inarea').checked;
-    const b = map.getBounds();
-    let n = 0;
-    routes.forEach(r => {
-      const [s, w, nn, e] = r.bbox || [];
-      const vis = !on || !r.bbox || b.intersects(L.latLngBounds([s, w], [nn, e]));
-      els[r.id][1].classList.toggle('hidden', !vis);
-      n += vis;
-    });
-    count.textContent = on ? `${n} von ${routes.length} Routen im Kartenausschnitt` : '';
+
+  function refPoint() {
+    if (searchCenter) return searchCenter;
+    const c = map.getCenter();
+    return [c.lat, c.lng];
   }
-  document.getElementById('inarea').onchange = filterArea;
-  map.on('moveend', filterArea);
+
+  function refreshList() {
+    const areaOn = document.getElementById('inarea').checked;
+    const b = map.getBounds();
+    const [refLat, refLon] = refPoint();
+
+    const scored = entries.map(item => {
+      const c = routeCenter(item.r);
+      const dist = c ? haversineKm(refLat, refLon, c[0], c[1]) : Infinity;
+      return { item, dist };
+    });
+    scored.sort((a, bItem) => {
+      if (a.dist !== bItem.dist) return a.dist - bItem.dist;
+      if ((a.item.r.km || 0) !== (bItem.item.r.km || 0)) return (a.item.r.km || 0) - (bItem.item.r.km || 0);
+      return String(a.item.r.id).localeCompare(String(bItem.item.r.id));
+    });
+
+    let visCount = 0;
+    scored.forEach(({ item, dist }) => {
+      const [s, w, nn, e] = item.r.bbox || [];
+      const inArea = !areaOn || !item.r.bbox || b.intersects(L.latLngBounds([s, w], [nn, e]));
+      const inBucket = matchesBucket(item.r, activeBucket);
+      const vis = inArea && inBucket;
+      item.el.classList.toggle('hidden', !vis);
+      item.distEl.textContent = Number.isFinite(dist)
+        ? ` · ${dist < 1 ? Math.round(dist * 1000) + ' m' : dist.toFixed(1) + ' km'} entfernt`
+        : '';
+      container.appendChild(item.el);
+      if (vis) visCount++;
+    });
+
+    const parts = [`${visCount} von ${routes.length} Routen`];
+    if (areaOn) parts.push('im Kartenausschnitt');
+    if (searchCenter) parts.push('sortiert nach Entfernung zum gesuchten Ort');
+    else parts.push('sortiert nach Kartenmitte');
+    count.textContent = parts.join(' · ');
+  }
+
+  document.querySelectorAll('.km-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.km-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeBucket = btn.dataset.bucket;
+      refreshList();
+    };
+  });
+
+  document.getElementById('inarea').onchange = refreshList;
+  map.on('moveend', refreshList);
+
   document.getElementById('showall').onchange = e => {
     if (e.target.checked) showAll(routes.filter(r => !els[r.id][1].classList.contains('hidden')));
     else Object.values(layers).forEach(l => map.removeLayer(l));
   };
+
+  const form = document.getElementById('place-form');
+  const qInput = document.getElementById('place-q');
+  const statusEl = document.getElementById('place-status');
+  const clearBtn = document.getElementById('place-clear');
+
+  clearBtn.onclick = () => {
+    searchCenter = null;
+    if (searchPin) { map.removeLayer(searchPin); searchPin = null; }
+    qInput.value = '';
+    statusEl.textContent = '';
+    clearBtn.style.display = 'none';
+    refreshList();
+  };
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const q = qInput.value.trim();
+    if (!q) return;
+    const now = Date.now();
+    if (now - lastSearchAt < 1500) {
+      statusEl.textContent = 'Bitte kurz warten…';
+      return;
+    }
+    lastSearchAt = now;
+    statusEl.textContent = 'Suche Ort…';
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`;
+      const resp = await fetch(url, { headers: { 'Accept-Language': 'de,en' } });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const hits = await resp.json();
+      if (!hits.length) {
+        statusEl.textContent = 'Kein Ort gefunden.';
+        return;
+      }
+      const hit = hits[0];
+      const lat = parseFloat(hit.lat);
+      const lon = parseFloat(hit.lon);
+      searchCenter = [lat, lon];
+      if (searchPin) map.removeLayer(searchPin);
+      searchPin = L.circleMarker([lat, lon], { radius: 7, color: '#1565c0', fillOpacity: 0.85 })
+        .bindTooltip(hit.display_name || q).addTo(map);
+      if (hit.boundingbox && hit.boundingbox.length === 4) {
+        const [s, n, w, e2] = hit.boundingbox.map(parseFloat);
+        map.fitBounds([[s, w], [n, e2]], { maxZoom: 13 });
+      } else {
+        map.setView([lat, lon], 13);
+      }
+      statusEl.textContent = hit.display_name ? hit.display_name.split(',').slice(0, 2).join(',') : q;
+      clearBtn.style.display = 'inline-block';
+      refreshList();
+    } catch (err) {
+      statusEl.textContent = 'Ortsuche fehlgeschlagen.';
+    }
+  };
+
+  refreshList();
   const want = decodeURIComponent(location.hash.slice(1));
   const first = els[want] || Object.values(els)[0];
   if (first) show(...first);

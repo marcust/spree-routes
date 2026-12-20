@@ -166,6 +166,10 @@ def test_static_routes_and_isolation(client: TestClient):
     assert r_index.status_code == 200
     assert "Spree Routen" in r_index.text
     assert "/submit" in r_index.text
+    assert "In Spree planen" in r_index.text
+    assert "place-form" in r_index.text
+    assert "nominatim.openstreetmap.org" in r_index.text
+    assert "km-filters" in r_index.text
 
     r_json = client.get("/routes.json")
     assert r_json.status_code == 200
@@ -362,3 +366,47 @@ def test_review_cli_workflow(client: TestClient, tmp_path: Path):
     assert f"Deleted {sub_id}" in dele.stdout
     listed_after = subprocess.run([*base_cmd, "list", "--status", "all"], capture_output=True, text=True, check=True)
     assert "No submissions" in listed_after.stdout
+
+
+def test_plan_trampoline(client: TestClient):
+    r_ok = client.get("/plan?route=5")
+    assert r_ok.status_code == 200
+    assert "spree://plan?route=5" in r_ok.text
+    assert "catalogue=https%3A%2F%2Froutes.runspree.app%2Froutes.json" in r_ok.text
+    assert "runspree.app" in r_ok.text
+    assert "Oberbaum" in r_ok.text
+
+    assert client.head("/plan?route=5").status_code == 200
+    assert client.get("/plan").status_code == 400
+    assert client.get("/plan?route=../../evil").status_code == 400
+
+
+def test_fit_workout_extraction_and_review(client: TestClient):
+    sample = Path("/tmp/spree2172830138338595306.fit")
+    if not sample.is_file():
+        pytest.skip("Spree FitReaderTest sample not in /tmp")
+    raw = sample.read_bytes()
+    resp = _post_submit(client, "spree-run.fit", raw, name="Pyramid Test FIT", email="wkt@example.com")
+    assert resp.status_code == 201, resp.text
+    body = resp.json()
+    assert body["format"] == "fit"
+    assert body["has_workout"] is True
+    assert body["workout_steps"] == 11
+    assert body["workout_text"]
+    assert "Einlaufen" in body["workout_text"]
+    assert "Z2 HR" in body["workout_text"]
+
+    # Sanitized GPX must remain strictly geometry-only (no workout/HR/time/device data)
+    sanitized = (client.data_dir / "sanitized" / f"{body['id']}.gpx").read_text(encoding="utf-8")
+    for forbidden in ("Einlaufen", "Z2 HR", "wkt@example.com", "<time", "<hr", "<ele"):
+        assert forbidden not in sanitized
+
+    review_script = SERVICE_DIR / "review.py"
+    base_cmd = [sys.executable, str(review_script), "--data-dir", str(client.data_dir), "--repo-dir", str(REPO_ROOT)]
+    listed = subprocess.run([*base_cmd, "list"], capture_output=True, text=True, check=True)
+    assert "11st" in listed.stdout
+    shown = subprocess.run([*base_cmd, "show", body["id"]], capture_output=True, text=True, check=True)
+    assert "Extracted workout:" in shown.stdout
+    assert "spree://workout?" in shown.stdout
+    assert "Einlaufen" in shown.stdout
+    subprocess.run([*base_cmd, "delete", body["id"]], capture_output=True, text=True, check=True)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import json
 from typing import Any
 
 BASE_CSS = """
@@ -146,6 +147,15 @@ def render_submit_form(
 def render_success(result: dict[str, Any]) -> str:
     bbox = result["bbox"]
     bbox_str = f"[{bbox[0]:.6f}, {bbox[1]:.6f}, {bbox[2]:.6f}, {bbox[3]:.6f}]"
+    workout_html = ""
+    if result.get("workout_text"):
+        steps = int(result.get("workout_steps") or 0)
+        wtxt = html.escape(str(result["workout_text"]))
+        workout_html = (
+            f'<div class="field"><label>Detected workout ({steps} steps)</label>'
+            f'<pre style="background:#050814cc;border:1px solid #b36bff55;border-radius:12px;'
+            f'padding:12px 14px;overflow-x:auto;font-size:13.5px;color:#eaf2ff">{wtxt}</pre></div>'
+        )
     body = f"""
 <h1>Route <span>received</span></h1>
 <div class="card">
@@ -159,6 +169,7 @@ def render_success(result: dict[str, Any]) -> str:
     <dt>Track points</dt><dd>{int(result["point_count"])}</dd>
     <dt>Bounding box</dt><dd>{html.escape(bbox_str)}</dd>
   </dl>
+  {workout_html}
   <p class="hint">Heart rate, timestamps, device metadata, and personal data were stripped from the stored preview track.</p>
   <div style="margin-top:20px">
     <a class="btn" href="/">Browse routes</a>
@@ -167,3 +178,52 @@ def render_success(result: dict[str, Any]) -> str:
 </div>
 """
     return _page("Submission received · Spree Routes", body)
+
+
+def render_plan_trampoline(
+    route_id: str,
+    name: str | None,
+    km: str | None,
+    catalogue: str,
+    deep_link: str,
+    route_found: bool,
+) -> str:
+    label_parts = []
+    if km:
+        label_parts.append(f"{km} km")
+    label_parts.append(name or f"Route {route_id}")
+    heading = " · ".join(label_parts)
+    back_href = f"/#{html.escape(route_id, quote=True)}"
+    safe_link = html.escape(deep_link, quote=True)
+    safe_cat = html.escape(catalogue)
+    note = "" if route_found else '<p class="hint">Hinweis: Diese Route steht nicht im lokalen Katalog; die ID wird trotzdem übergeben.</p>'
+    body = f"""
+<h1>In <span>Spree</span> planen</h1>
+<p class="lead">Öffnet den Plan-Dialog in Spree mit der ausgewählten Route.</p>
+<div class="card">
+  <dl>
+    <dt>Route</dt><dd>{html.escape(heading)}</dd>
+    <dt>Route-ID</dt><dd>{html.escape(route_id)}</dd>
+    <dt>Katalog</dt><dd>{safe_cat}</dd>
+  </dl>
+  {note}
+  <p style="margin:20px 0 12px">
+    <a class="btn" id="open" href="{safe_link}">In Spree planen</a>
+    <a class="btn secondary" href="{back_href}">Route im Browser ansehen</a>
+  </p>
+  <p class="hint">Öffnet sich Spree nicht automatisch? Spree ist eine Android-Lauf-App: <a href="https://runspree.app/">Spree holen · runspree.app</a> (oder prüfe App-Info → Standardmäßig öffnen).</p>
+</div>
+<script>setTimeout(function(){{window.location.href={json.dumps(deep_link)};}},150);</script>
+"""
+    return _page(f"In Spree planen · {heading}", body)
+
+
+def render_plan_error(message: str) -> str:
+    body = f"""
+<h1>In <span>Spree</span> planen</h1>
+<div class="card">
+  <div class="alert" role="alert">{html.escape(message)}</div>
+  <a class="btn" href="/">Routen durchsuchen</a>
+</div>
+"""
+    return _page("Route fehlt · Spree Routes", body)
