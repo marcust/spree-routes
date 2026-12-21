@@ -194,6 +194,12 @@ def create_app() -> FastAPI:
             return JSONResponse({"error": "Not found"}, status_code=404)
         return _safe_file("png", filename, "image/png", cors=True)
 
+    @app.api_route("/thumb/{filename}", methods=["GET", "HEAD"])
+    async def thumb_file(filename: str) -> Response:
+        if not PNG_NAME_RE.match(filename):
+            return JSONResponse({"error": "Not found"}, status_code=404)
+        return _safe_file("thumb", filename, "image/png", cors=True)
+
     @app.api_route("/run", methods=["GET", "HEAD"])
     @app.api_route("/run/", methods=["GET", "HEAD"])
     @app.api_route("/run/index.html", methods=["GET", "HEAD"])
