@@ -1,0 +1,21 @@
+name: service-tests
+on:
+  pull_request:
+    paths: ["service/**", ".github/workflows/service-tests.yml"]
+  push:
+    branches: [main]
+    paths: ["service/**", ".github/workflows/service-tests.yml"]
+permissions:
+  contents: read
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: service
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install
+        run: python3 -m pip install -q -r requirements.txt pytest httpx pillow staticmap
+      - name: Test
+        run: python3 -m pytest -q

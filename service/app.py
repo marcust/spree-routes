@@ -14,6 +14,7 @@ from urllib.parse import urlencode
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
 from parser import MAX_UPLOAD_BYTES, RouteValidationError, detect_and_parse
@@ -308,7 +309,8 @@ def create_app() -> FastAPI:
                 pass
 
         try:
-            form = await request.form()
+            # One file plus a handful of text fields; anything more is not our form.
+            form = await request.form(max_files=1, max_fields=10)
         except Exception:
             return _error_response("Invalid form upload.", 400, wants_json)
 
@@ -389,13 +391,16 @@ def create_app() -> FastAPI:
                 )
 
             try:
-                parsed = detect_and_parse(raw_bytes, raw_name)
+                # CPU-bound (up to 10 MB XML/FIT): keep it off the event loop so one
+                # large upload does not stall every other request.
+                parsed = await run_in_threadpool(detect_and_parse, raw_bytes, raw_name)
             except RouteValidationError as exc:
                 logger.info("submission_rejected reason=validation detail=%s", str(exc)[:120])
                 return _error_response(str(exc), 400, wants_json, suggested_name=raw_name)
 
             try:
-                result: dict[str, Any] = save_submission(
+                result: dict[str, Any] = await run_in_threadpool(
+                    save_submission,
                     data_dir=data_dir,
                     raw_bytes=raw_bytes,
                     parsed=parsed,

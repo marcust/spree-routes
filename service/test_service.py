@@ -301,6 +301,17 @@ def test_reject_bogus_and_xxe_and_oversized(client: TestClient):
     r_big = _post_submit(client, "big.gpx", b"x" * (10 * 1024 * 1024 + 1))
     assert r_big.status_code == 413
 
+    r_multi = client.post(
+        "/submit",
+        data={"suggested_name": "Two files", "contact_email": "a@example.org", "consent": "yes"},
+        files=[
+            ("file", ("a.gpx", io.BytesIO(b"<gpx/>"), "application/octet-stream")),
+            ("file", ("b.gpx", io.BytesIO(b"<gpx/>"), "application/octet-stream")),
+        ],
+        headers={"Accept": "application/json"},
+    )
+    assert r_multi.status_code == 400
+
 
 def test_honeypot_and_consent_and_validation(client: TestClient):
     gpx_bytes = (REPO_ROOT / "gpx" / "5.gpx").read_bytes()
