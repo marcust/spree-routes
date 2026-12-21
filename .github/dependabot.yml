@@ -1,0 +1,30 @@
+version: 2
+updates:
+  # Note: github-actions is intentionally omitted because this repository currently has no
+  # .github/workflows/ directory (adding it would fail daily with dependency_file_not_found).
+  - package-ecosystem: "pip"
+    directory: "/service"
+    schedule:
+      interval: "daily"
+      time: "05:00"
+      timezone: "Europe/Berlin"
+    groups:
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+  - package-ecosystem: "docker"
+    directory: "/service"
+    schedule:
+      interval: "daily"
+      time: "05:00"
+      timezone: "Europe/Berlin"
+    groups:
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
