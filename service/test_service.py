@@ -179,11 +179,15 @@ def test_static_routes_and_isolation(client: TestClient):
 
     assert client.get("/gpx/5.gpx").status_code == 200
     assert client.get("/png/5.png").status_code == 200
+    r_thumb = client.get("/thumb/5.png")
+    assert r_thumb.status_code == 200
+    assert r_thumb.headers.get("content-type") == "image/png"
+    assert r_thumb.headers.get("access-control-allow-origin") == "*"
     assert client.get("/run/").status_code == 200
     assert client.get("/submit").status_code == 200
     assert client.get("/healthz").json()["status"] == "ok"
 
-    for path in ("/", "/routes.json", "/gpx/5.gpx", "/png/5.png", "/healthz"):
+    for path in ("/", "/routes.json", "/gpx/5.gpx", "/png/5.png", "/thumb/5.png", "/healthz"):
         assert client.head(path).status_code == 200, f"HEAD {path} failed"
 
     assert client.get("/service/app.py").status_code == 404
@@ -191,6 +195,7 @@ def test_static_routes_and_isolation(client: TestClient):
     assert client.get("/gpx/%2e%2e/routes.json").status_code == 404
     assert client.get("/gpx/..%2fservice%2fapp.py").status_code == 404
     assert client.get("/png/%2e%2e/routes.json").status_code == 404
+    assert client.get("/thumb/%2e%2e/routes.json").status_code == 404
 
 
 def test_real_gpx_sanitization_and_metrics(client: TestClient):
@@ -357,6 +362,7 @@ def test_review_cli_workflow(client: TestClient, tmp_path: Path):
     )
     assert "test-dry-run" in dry.stdout
     assert "routes.runspree.app/gpx/test-dry-run.gpx" in dry.stdout
+    assert "routes.runspree.app/thumb/test-dry-run.png" in dry.stdout
 
     rej = subprocess.run([*base_cmd, "reject", sub_id, "--reason", "test"], capture_output=True, text=True, check=True)
     assert "Quarantine deleted: True" in rej.stdout
@@ -494,3 +500,54 @@ def test_internal_pending_submissions_auth_and_payload(tmp_path: Path, monkeypat
         r_fallback = tc.get("/internal/pending-submissions", headers={"X-Watch-Token": token})
         assert r_fallback.status_code == 200
         assert r_fallback.json()[0]["original_filename"] == f"{id2}.tcx"
+
+
+def test_all_catalogue_thumbs_served_and_valid(client: TestClient):
+    from PIL import Image
+
+    iend = b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
+    routes = client.get("/routes.json").json()["routes"]
+    assert len(routes) == 25
+    for r in routes:
+        assert "png" in r and "/png/" in r["png"]
+        assert "thumb" in r and "/thumb/" in r["thumb"]
+        name = r["png"].rpartition("/png/")[2]
+        assert r["thumb"].rpartition("/thumb/")[2] == name
+        png_path = REPO_ROOT / "png" / name
+        thumb_path = REPO_ROOT / "thumb" / name
+        assert thumb_path.is_file(), f"missing thumb: {thumb_path}"
+        assert thumb_path.stat().st_size < png_path.stat().st_size, f"thumb not smaller: {name}"
+
+        resp = client.get(f"/thumb/{name}")
+        assert resp.status_code == 200, f"GET /thumb/{name} failed"
+        assert resp.headers.get("content-type") == "image/png"
+        assert resp.headers.get("access-control-allow-origin") == "*"
+        assert resp.content.endswith(iend), f"truncated PNG: {name}"
+        assert client.head(f"/thumb/{name}").status_code == 200, f"HEAD /thumb/{name} failed"
+
+        with Image.open(png_path) as full_im, Image.open(io.BytesIO(resp.content)) as thumb_im:
+            assert thumb_im.width == 360, f"{name}: width {thumb_im.width}"
+            expected_h = max(1, round(full_im.height * 360 / full_im.width))
+            assert thumb_im.height == expected_h, f"{name}: height {thumb_im.height} != {expected_h}"
+
+
+def test_thumbs_module(tmp_path: Path):
+    import thumbs
+    from PIL import Image
+
+    assert (
+        thumbs.thumb_url("https://marcust.github.io/spree-routes/png/5.png")
+        == "https://marcust.github.io/spree-routes/thumb/5.png"
+    )
+    assert (
+        thumbs.thumb_url("https://routes.runspree.app/png/foo.png")
+        == "https://routes.runspree.app/thumb/foo.png"
+    )
+    with pytest.raises(ValueError):
+        thumbs.thumb_url("https://example.org/img/foo.png")
+
+    out = tmp_path / "thumb" / "5.png"
+    thumbs.make_thumb(REPO_ROOT / "png" / "5.png", out)
+    with Image.open(out) as im:
+        assert im.width == 360
+        assert im.height == 240

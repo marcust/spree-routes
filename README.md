@@ -20,7 +20,7 @@ map length. All others come from GPS runs.
 
 Located in [`service/`](service/), deployed as a hardened container on valine (`127.0.0.1:18083`) behind Caddy.
 
-- `GET`/`HEAD /`: serves the static route viewer (`index.html`, `routes.json`, `gpx/`, `png/`, `/run/`, `/plan`). `/service` and `/.git` are not web-accessible.
+- `GET`/`HEAD /`: serves the static route viewer (`index.html`, `routes.json`, `gpx/`, `png/`, `thumb/`, `/run/`, `/plan`). `/service` and `/.git` are not web-accessible.
 - `GET`/`HEAD /plan`: HTTPS trampoline to `spree://plan?...`.
 - `GET`/`HEAD /submit`: upload form for GPX, TCX, or FIT files (max 10 MB, content-based detection, XML DTD/entities disabled).
 - `POST /submit` (`POST /api/submit` for JSON): validates GPS track points, strips all heart rate, timestamps, elevation, extensions, device/creator metadata, and personal data into a geometry-only GPX, stores the raw file in a private non-web-accessible quarantine directory (`/var/lib/spree-routes/quarantine`), and records metadata (including private contact email) in SQLite (`/var/lib/spree-routes/submissions.db`).
@@ -50,7 +50,7 @@ $REVIEW list --status all
 # plus extracted workout text and spree://workout link when present
 $REVIEW show <id>
 
-# Dry-run or approve (simplifies to ~10 m, writes clean GPX, renders PNG,
+# Dry-run or approve (simplifies to ~10 m, writes clean GPX, renders PNG and 360 px thumbnail,
 # updates routes.json, commits & pushes to main, deletes quarantined original)
 $REVIEW approve <id> --route-id <slug> --dry-run
 $REVIEW approve <id> --route-id <slug> [--name "Display Name"] [--km 10] [--no-push]

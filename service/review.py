@@ -22,6 +22,8 @@ from xml.sax.saxutils import escape
 
 import defusedxml.ElementTree as DefusedET
 
+from thumbs import make_thumb
+
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 STEP_M = 10.0
 DEFAULT_DATA_DIR = Path("/var/lib/spree-routes")
@@ -316,20 +318,24 @@ def cmd_approve(args: argparse.Namespace) -> int:
         "bbox": bbox,
         "gpx": f"{base_url}/gpx/{slug}.gpx",
         "png": f"{base_url}/png/{slug}.png",
+        "thumb": f"{base_url}/thumb/{slug}.png",
     }
 
     if args.dry_run:
         print(f"[dry-run] Would simplify {len(raw_pts)} -> {len(pts)} points")
         print(f"[dry-run] Would write {repo / 'gpx' / f'{slug}.gpx'}")
         print(f"[dry-run] Would render {repo / 'png' / f'{slug}.png'}")
+        print(f"[dry-run] Would render {repo / 'thumb' / f'{slug}.png'}")
         print("[dry-run] Would add routes.json entry:")
         print(json.dumps(entry, ensure_ascii=False, indent=2))
         return 0
 
     gpx_out = repo / "gpx" / f"{slug}.gpx"
     png_out = repo / "png" / f"{slug}.png"
+    thumb_out = repo / "thumb" / f"{slug}.png"
     write_clean_gpx(gpx_out, final_name, pts)
     render_png(pts, f"{km_int} km · {final_name}", png_out)
+    make_thumb(png_out, thumb_out)
 
     routes.append(entry)
     routes.sort(key=lambda r: (r["km"], str(r["id"])))
@@ -337,7 +343,7 @@ def cmd_approve(args: argparse.Namespace) -> int:
     routes_json_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     subprocess.run(
-        ["git", "-C", str(repo), "add", f"gpx/{slug}.gpx", f"png/{slug}.png", "routes.json"],
+        ["git", "-C", str(repo), "add", f"gpx/{slug}.gpx", f"png/{slug}.png", f"thumb/{slug}.png", "routes.json"],
         check=True,
     )
     subprocess.run(
